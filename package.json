@@ -1,0 +1,20 @@
+{
+  "name": "diary-site",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "aggregate": "node scripts/aggregate.mjs",
+    "aggregate:drafts": "node scripts/aggregate.mjs --include-drafts",
+    "aggregate:local": "node scripts/aggregate.mjs --source local",
+    "aggregate:github": "node scripts/aggregate.mjs --source github",
+    "build:all": "node scripts/aggregate.mjs && astro build"
+  },
+  "dependencies": {
+    "astro": "^5.0.0"
+  }
+}

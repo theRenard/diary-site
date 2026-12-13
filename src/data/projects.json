@@ -1,0 +1,16 @@
+[
+  {
+    "repo": "esempio-repo",
+    "title": "Repository di esempio",
+    "summary": "Progetto finto per mostrare come appaiono le schede. Sparisce al primo aggregate che trova diari veri.",
+    "status": "attivo",
+    "started": "2024-01-15",
+    "stack": ["Python", "SQLite"],
+    "url": null,
+    "stars": null,
+    "pushedAt": null,
+    "entries": 1,
+    "lastEntry": "2024-03-02",
+    "intro": ""
+  }
+]

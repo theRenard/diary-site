@@ -1,0 +1,100 @@
+---
+import '../styles/global.css';
+import site from '../data/site.json';
+import { url } from '../lib/diary';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title = site.title, description = site.description } = Astro.props;
+const full = title === site.title ? title : `${title} · ${site.title}`;
+---
+
+<!doctype html>
+<html lang="it" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
+    <link rel="alternate" type="application/rss+xml" title={site.title} href={url('rss.xml')} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      try {
+        const t = localStorage.getItem('theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+  </head>
+  <body id="top">
+    <div class="row">
+      <header
+        class="col"
+        style="padding:0 32px;min-height:72px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px"
+      >
+        <a class="mono" href={url()} style="font-size:15px;color:var(--fg);font-weight:500">
+          {site.name.toLowerCase()}<span style="color:var(--acc)">/</span>diario
+        </a>
+        <nav class="mono" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;font-size:13px" aria-label="Principale">
+          <a class="navlink" href={url('#chi-sono')}>chi sono</a>
+          <a class="navlink" href={url('progetti/')}>progetti</a>
+          <a class="navlink" href={url('#studio')}>studio</a>
+          <a class="navlink" href={url('#voci')}>voci</a>
+          <a class="navlink" href={url('archivio/')}>archivio</a>
+          <button type="button" class="tg" id="theme-toggle" aria-label="Cambia tema chiaro o scuro">tema</button>
+        </nav>
+        <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
+      </header>
+    </div>
+
+    <main>
+      <slot />
+    </main>
+
+    <div class="row" aria-hidden="true">
+      <div class="col strip"><span class="pl l">+</span><span class="pl r">+</span></div>
+    </div>
+    <footer>
+      <div
+        class="col mono"
+        style="padding:48px 32px;display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between;font-size:13px;color:var(--mut)"
+      >
+        <span>{site.name.toLowerCase()}/diario · {site.year}</span>
+        <div style="display:flex;flex-wrap:wrap;gap:24px">
+          <a href={site.github}>GitHub</a>
+          <a href={site.email}>Email</a>
+          <a href={url('rss.xml')}>RSS</a>
+          <a href="#top">torna su ↑</a>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        var btn = document.getElementById('theme-toggle');
+        if (!btn) return;
+        var root = document.documentElement;
+        var label = function () {
+          btn.textContent = 'tema: ' + (root.dataset.theme === 'light' ? 'chiaro' : 'scuro');
+        };
+        label();
+        btn.addEventListener('click', function () {
+          var next = root.dataset.theme === 'light' ? 'dark' : 'light';
+          root.dataset.theme = next;
+          try { localStorage.setItem('theme', next); } catch (e) {}
+          label();
+        });
+      })();
+    </script>
+  </body>
+</html>

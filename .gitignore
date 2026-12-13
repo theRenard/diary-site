@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+.env
+
+# Generati da scripts/aggregate.mjs: non vanno nel repo.
+src/content/diary/*/
+public/diary/

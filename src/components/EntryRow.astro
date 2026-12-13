@@ -1,0 +1,25 @@
+---
+import { entryUrl, fmtDate, type Entry } from '../lib/diary';
+
+interface Props {
+  entry: Entry;
+  showRepo?: boolean;
+}
+const { entry, showRepo = true } = Astro.props;
+const d = entry.data;
+---
+
+<div class="row rowanim" data-tags={d.tags.join(' ')}>
+  <a class="col entry" href={entryUrl(entry)}>
+    <time class="dt" datetime={d.date.toISOString().slice(0, 10)}>{fmtDate(d.date)}</time>
+    <div class="bd">
+      <span class="tag">
+        {d.tags[0] ?? 'nota'}{showRepo ? ` · ${d.repo}` : ''}
+        {d.reconstructed && <span class="badge-r" style="margin-left:10px">ricostruito</span>}
+      </span>
+      <h3>{d.title}</h3>
+      {d.summary && <p>{d.summary}</p>}
+    </div>
+    <span class="go" aria-hidden="true">→</span>
+  </a>
+</div>

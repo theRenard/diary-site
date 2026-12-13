@@ -1,0 +1,70 @@
+---
+import { render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Strip from '../../components/Strip.astro';
+import { getEntries, entryUrl, fmtDate, url } from '../../lib/diary';
+
+export async function getStaticPaths() {
+  const entries = await getEntries(); // dal più recente
+  return entries.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, newer: entries[i - 1] ?? null, older: entries[i + 1] ?? null },
+  }));
+}
+
+const { entry, newer, older } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+---
+
+<Layout title={d.title} description={d.summary}>
+  <div class="row">
+    <div class="col" style="padding:20px 32px">
+      <a class="mono" href={url('#voci')} style="display:inline-flex;align-items:center;min-height:44px;font-size:13px;color:var(--mut)">← tutte le voci</a>
+      <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
+    </div>
+  </div>
+
+  <div class="row">
+    <article class="col" style="padding:80px 32px 72px;display:flex;flex-direction:column;gap:28px">
+      <div class="meta">
+        <span class="tag">{d.tags[0] ?? 'nota'}</span>
+        <time datetime={d.date.toISOString().slice(0, 10)}>{fmtDate(d.date)}</time>
+        <a href={url(`progetti/${d.repo}/`)}>{d.repo}</a>
+        {d.repoUrl && <a href={d.repoUrl}>repository ↗</a>}
+        {d.commits?.count && <span>{d.commits.count} commit{d.commits.from ? ` · ${d.commits.from}…${d.commits.to ?? ''}` : ''}</span>}
+        {d.reconstructed && <span class="badge-r">ricostruito dai commit</span>}
+      </div>
+      <h1 style="margin:0;font-size:56px;line-height:1.06;font-weight:600;letter-spacing:-0.035em;max-width:820px;text-wrap:balance">{d.title}</h1>
+      {d.summary && <p style="margin:0;font-size:21px;line-height:1.55;color:var(--mut);max-width:680px;text-wrap:pretty">{d.summary}</p>}
+      <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
+    </article>
+  </div>
+
+  <Strip />
+
+  <div class="row">
+    <div class="col" style="padding:56px 32px 64px">
+      <div class="prose"><Content /></div>
+      <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col" style="display:flex;flex-wrap:wrap">
+      {older ? (
+        <a class="nav2" href={entryUrl(older)} style="border-right:1px solid var(--line)">
+          <span class="mono" style="font-size:12px;color:var(--mut)">← precedente</span>
+          <span style="font-size:20px;font-weight:500">{older.data.title}</span>
+        </a>
+      ) : <div class="nav2" style="border-right:1px solid var(--line)"></div>}
+      {newer ? (
+        <a class="nav2" href={entryUrl(newer)} style="text-align:right;align-items:flex-end">
+          <span class="mono" style="font-size:12px;color:var(--mut)">successiva →</span>
+          <span style="font-size:20px;font-weight:500">{newer.data.title}</span>
+        </a>
+      ) : <div class="nav2"></div>}
+      <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
+    </div>
+  </div>
+</Layout>

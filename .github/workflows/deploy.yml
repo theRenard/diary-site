@@ -1,0 +1,51 @@
+name: Pubblica il sito
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 5 * * *' # ogni giorno, per raccogliere i diari aggiornati
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - name: Raccogli i diari da GitHub
+        env:
+          # Secret "DIARY_TOKEN": un token personale con permesso di lettura sui repository
+          # (serve solo per i repo privati; per quelli pubblici basta il token automatico).
+          DIARY_TOKEN: ${{ secrets.DIARY_TOKEN || secrets.GITHUB_TOKEN }}
+        run: node scripts/aggregate.mjs --source github
+      - name: Costruisci il sito
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          SITE_BASE: ${{ vars.SITE_BASE }}
+        run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

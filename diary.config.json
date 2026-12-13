@@ -1,0 +1,17 @@
+{
+  "source": "both",
+  "prefer": "local",
+  "branch": "diary",
+  "publish": ["published"],
+  "github": {
+    "user": "theRenard",
+    "includePrivate": false,
+    "skipForks": true
+  },
+  "localRoots": ["~/Sites/Gits"],
+  "include": [],
+  "exclude": ["diary-site"],
+  "site": {
+    "base": "/"
+  }
+}

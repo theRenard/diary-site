@@ -1,0 +1,39 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Strip from '../../components/Strip.astro';
+import EntryRow from '../../components/EntryRow.astro';
+import { getEntries, getProjects, url } from '../../lib/diary';
+
+export function getStaticPaths() {
+  return getProjects().map((p) => ({ params: { repo: p.repo }, props: { project: p } }));
+}
+
+const { project } = Astro.props;
+const entries = (await getEntries()).filter((e) => e.data.repo === project.repo);
+---
+
+<Layout title={project.title} description={project.summary}>
+  <div class="row">
+    <div class="col" style="padding:20px 32px">
+      <a class="mono" href={url('progetti/')} style="display:inline-flex;align-items:center;min-height:44px;font-size:13px;color:var(--mut)">← tutti i progetti</a>
+      <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col" style="padding:80px 32px 64px;display:flex;flex-direction:column;gap:24px">
+      <div class="meta">
+        <span class="chipst">{project.status}</span>
+        {project.started && <span>dal {project.started.slice(0, 4)}</span>}
+        {project.url && <a href={project.url}>repository ↗</a>}
+        {project.stack.map((s) => <span>{s}</span>)}
+      </div>
+      <h1 style="margin:0;font-size:56px;line-height:1.06;font-weight:600;letter-spacing:-0.035em;max-width:820px;text-wrap:balance">{project.title}</h1>
+      {project.summary && <p style="margin:0;font-size:21px;line-height:1.55;color:var(--mut);max-width:680px;text-wrap:pretty">{project.summary}</p>}
+      {project.intro && <p style="margin:0;font-size:17px;line-height:1.7;max-width:680px;white-space:pre-line">{project.intro}</p>}
+      <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
+    </div>
+  </div>
+  <Strip />
+  {entries.length === 0 && <div class="row"><div class="col empty">Nessun capitolo pubblicato per questo progetto.</div></div>}
+  {entries.map((e) => <EntryRow entry={e} showRepo={false} />)}
+</Layout>

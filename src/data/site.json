@@ -1,0 +1,21 @@
+{
+  "name": "Dan",
+  "title": "<caro_diario/>",
+  "description": "Appunti su progetti, studio e tentativi andati male.",
+  "eyebrow": "// diario di lavoro, in pubblico",
+  "headline": "Quello che costruisco e quello che imparo, giorno dopo giorno.",
+  "lead": "Appunti brevi su progetti, studio e tentativi andati male. Scritti per ricordare, non per fare bella figura.",
+  "hudLabel": "OBJ // COMMODORE 64",
+  "hudInfo": "SCAN 100% · 5.5K PT",
+  "bio": "[DA COMPILARE: una frase su cosa fai e su cosa ti interessa.]",
+  "bioMore": "[DA COMPILARE: due o tre righe su cosa stai studiando ora e sui progetti a cui lavori.]",
+  "topics": ["[argomento 1]", "[argomento 2]", "[argomento 3]"],
+  "study": [
+    { "kind": "[CORSO]", "title": "[Cosa stai studiando]", "text": "[DA COMPILARE: perché l'hai scelto e cosa hai capito finora.]", "status": "[stato]" },
+    { "kind": "[LIBRO]", "title": "[Cosa stai leggendo]", "text": "[DA COMPILARE: un appunto o una citazione che ti è rimasta.]", "status": "[stato]" },
+    { "kind": "[ARGOMENTO]", "title": "[Cosa vuoi approfondire]", "text": "[DA COMPILARE: un'idea da esplorare prossimamente.]", "status": "[stato]" }
+  ],
+  "github": "https://github.com/[IL-TUO-UTENTE-GITHUB]",
+  "email": "mailto:[la-tua-email]",
+  "year": "2026"
+}
