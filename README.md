@@ -1,6 +1,6 @@
 # diary-site
 
-`<caro_diario/>`: Dan's diary site, and the system that feeds it.
+`<renard/>`: Renard's diary site, and the system that feeds it.
 
 Live site: https://therenard.github.io/diary-site/ (repo `theRenard/diary-site`).
 

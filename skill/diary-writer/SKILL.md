@@ -17,8 +17,8 @@ The exact file format is in `references/format.md`. Read it before writing the f
 4. Do not overwrite a hand-edited chapter. Before rewriting a file, check the hash in `.state.json` (see below): if the file differs from what you wrote, or has `locked: true`, leave it as it is.
 5. Do not invent. If the commit messages are vague ("fix", "wip") and the diff does not explain why a choice was made, say it is a reconstruction (`reconstructed: true`) and use cautious wording ("it seems that", "probably"). No motivation, date or result that cannot be derived from the commits or files.
 6. Do not copy secrets, keys, tokens, third parties' email addresses, client names or personal data into the diary. If a diff contains any, describe the fact without reproducing the value.
-7. Images: use only those that already exist in the repo (screenshots, diagrams), copying them into `diary/assets/`. Do not generate fake screenshots. If you need to sketch something, use a Mermaid diagram in the markdown.
-8. Language: write everything in English: chapter bodies, titles, summaries and `diary/index.md`, even if the commits or the repo are in Italian. Tone: personal diary, first person singular, concrete, no marketing hype.
+7. Images and GIFs: if the repo has any (README screenshots, previews, GIFs, diagrams, docs/ images), reuse them. Look at each one (read it) and place it in the chapter where it fits, with a descriptive caption as alt text, copying it into `diary/assets/` under a meaningful file name. Set the best one as `cover`. Prefer images that already exist at that point in the history. Do not generate fake screenshots. If you need to sketch something, use a Mermaid diagram in the markdown.
+8. Language: write everything in English: chapter bodies, titles, summaries and `diary/index.md`, even if the commits or the repo are in Italian. Tone: very informal and funny. A personal diary in first person singular, written the way you would tell the story to a friend over a beer: self-deprecating, playful, a bit sarcastic. When the author backtracks, rewrites something three times or does something silly, say so and laugh about it. Jokes must come from what the history and files actually show (a vague label, a flip-flopping setting, a month of silence), never from invented events. Never use temporal references in the chapter text: no dates, months, years, weekdays, times of day, and no relative time ("two weeks later", "the next day", "a month of silence"). The date lives only in the frontmatter. Use plain sequence ("then", "after that", "later") instead. Never talk about commits, hashes or git explicitly in the text, titles or summaries: say "I saved", "I changed", "I added", not "the commit". Chapter titles say what was done or what happened, but evocatively and with personality, never as a literal caption ("Teaching a map to think", not "Added pathfinding grid"). Concrete and useful beats clever: the technical story still has to be clear. No marketing hype.
 
 ## Procedure
 
@@ -58,8 +58,9 @@ If something stays unclear and the user is present, ask them for one line of con
 For each chapter create `diary/entries/YYYY-MM-<slug>.md` in the worktree, following `references/format.md`:
 
 - the opening block with title, date, summary, tags, `status: draft`, commit range;
-- a text of 200-600 words in English: starting point, what was done, what was learned, how the chapter ends;
-- the cited commit hashes in short form (7 characters), so the code can be traced;
+- a text of 200-600 words in English, plus the code blocks: starting point, what was done, what was learned, how the chapter ends;
+- no commit hashes in the text: the diary tells the story, not the git log;
+- short code blocks (5-25 lines, fenced with the language) taken from the real files, showing the key idea of the chapter. Copy them from the repo as they were at that point in history (`git show <hash>:<path>`), never invent code;
 - `reconstructed: true` when a substantial part is inferred.
 
 On the first run also create `diary/index.md` in English, with title, a two-line project summary, status (`active`, `paused` or `finished`) and stack, derived from the README, configuration files and history. If it already exists, do not change it unless asked.

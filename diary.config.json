@@ -10,7 +10,7 @@
   },
   "localRoots": ["~/Sites/Gits"],
   "include": [],
-  "exclude": ["diary-site"],
+  "exclude": ["diary-site", "Javascript_spiegato_al_mio_ratto", "a-orixe"],
   "site": {
     "base": "/"
   }

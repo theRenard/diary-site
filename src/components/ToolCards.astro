@@ -1,0 +1,20 @@
+---
+import tools from '../data/tools.json';
+import { url } from '../lib/diary';
+---
+
+<div class="col" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:1px;background:var(--line)">
+  {tools.map((t) => (
+    <a class="cell" href={`https://github.com/${t.repo}`}>
+      {t.image && <img src={url(t.image)} alt={t.imageAlt} loading="lazy" style="width:100%;height:auto;display:block;border:1px solid var(--line)" />}
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+        <span class="chipst">built with {t.builtWith}</span>
+      </div>
+      <h3>{t.title}</h3>
+      <p>{t.summary}</p>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">{t.stack.map((s) => <span class="chipst">{s}</span>)}</div>
+      <span class="mono" style="font-size:13px;color:var(--acc)">repository ↗</span>
+    </a>
+  ))}
+  <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
+</div>

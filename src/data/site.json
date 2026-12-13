@@ -1,21 +1,40 @@
 {
-  "name": "Dan",
-  "title": "<caro_diario/>",
-  "description": "Notes on projects, study and attempts that went wrong.",
-  "eyebrow": "// a work diary, in public",
-  "headline": "What I build and what I learn, day after day.",
-  "lead": "Short notes on projects, study and attempts that went wrong. Written to remember, not to look good.",
+  "name": "Renard",
+  "title": "<renard/>",
+  "description": "Projects, half-finished ideas and things I should have done differently.",
+  "eyebrow": "// a work diary, in public, with no dignity left",
+  "headline": "I build things, break them, and write it all down.",
+  "lead": "Short notes on projects, detours and the occasional spectacular blunder. Written so future me remembers what past me was thinking. Spoiler: not much.",
   "hudLabel": "OBJ // COMMODORE 64",
   "hudInfo": "SCAN 100% · 5.5K PT",
-  "bio": "[TO FILL IN: one sentence on what you do and what interests you.]",
-  "bioMore": "[TO FILL IN: two or three lines on what you are studying now and the projects you work on.]",
-  "topics": ["[topic 1]", "[topic 2]", "[topic 3]"],
+  "bio": "I'm Daniele, a web developer who keeps getting distracted by things with fewer pieces: a tiny fantasy console, old hardware, a dead talking rabbit. This is the diary of those distractions, written after the fact from what they left behind, so the mistakes are accurate and the excuses are mine.",
+  "bioMore": "I learned game development by cloning a course in another engine, then kept going and built tools nobody asked for. Most of what's in here is paused, a few things got finished by accident, and none of it has a roadmap. Right now I'm poking at Rust, PICO-8 and old hardware, and I'm unlicensed in all three.",
+  "topics": [
+    "Tiny games (PICO-8, Cocos Creator)",
+    "Hardware that talks MQTT",
+    "Tools nobody asked for"
+  ],
   "study": [
-    { "kind": "[COURSE]", "title": "[What you are studying]", "text": "[TO FILL IN: why you chose it and what you have understood so far.]", "status": "[status]" },
-    { "kind": "[BOOK]", "title": "[What you are reading]", "text": "[TO FILL IN: a note or a quote that stayed with you.]", "status": "[status]" },
-    { "kind": "[TOPIC]", "title": "[What you want to dig into]", "text": "[TO FILL IN: an idea to explore next.]", "status": "[status]" }
+    {
+      "kind": "LANGUAGE",
+      "title": "Rust",
+      "text": "It has been on my to-learn list for a long time, and I finally have excuses: small command-line tools and editor extensions. So far I've understood that the compiler is right and I am not.",
+      "status": "in progress"
+    },
+    {
+      "kind": "CONSOLE",
+      "title": "PICO-8",
+      "text": "A 128×128 screen, 8192 tokens and no room for bad ideas. I keep building the tools around it, autotiles, dungeon generators and an editor extension, more than the games themselves.",
+      "status": "ongoing"
+    },
+    {
+      "kind": "HARDWARE",
+      "title": "Old machines",
+      "text": "Reading and writing code for hardware that was already old when I started. The most useful lesson is that every byte used to cost something.",
+      "status": "slowly"
+    }
   ],
   "github": "https://github.com/theRenard",
-  "email": "mailto:[your-email]",
+  "mastodon": "https://mastodon.social/@monsieurLeRenard",
   "year": "2026"
 }

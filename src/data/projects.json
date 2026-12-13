@@ -1,16 +1,293 @@
 [
   {
-    "repo": "example-repo",
-    "title": "Example repository",
-    "summary": "Fake project showing how the cards look. It disappears at the first aggregate that finds real diaries.",
-    "status": "active",
-    "started": "2024-01-15",
-    "stack": ["Python", "SQLite"],
-    "url": null,
+    "repo": "PICO-8-autotiles",
+    "title": "PICO-8 Autotiles",
+    "summary": "A small declarative autotiling library for PICO-8: describe a map as a grid of numbers, write rules with neighbour patterns, and get sprites out.",
+    "status": "paused",
+    "started": "2024-11-20",
+    "stack": [
+      "Lua",
+      "PICO-8",
+      "Aseprite"
+    ],
+    "url": "https://github.com/theRenard/PICO-8-autotiles",
     "stars": null,
-    "pushedAt": null,
+    "pushedAt": "2025-09-08T00:20:17+02:00",
+    "entries": 4,
+    "lastEntry": "2025-09-08",
+    "intro": "It started as a dungeon generator, turned into a rule engine inspired by LDtk autotiles, and ended up with three example worlds (cave, city, dungeon) built from the same code. Status is my guess: activity stopped after a final tidy-up."
+  },
+  {
+    "repo": "PICO-8-Dungeon-Generator",
+    "title": "PICO-8 Dungeon Generator",
+    "summary": "A procedural dungeon generator for PICO-8: scatter rooms, grow mazes in the gaps, stitch everything together with doors, and trim the dead ends.",
+    "status": "finished",
+    "started": "2024-09-02",
+    "stack": [
+      "Lua",
+      "PICO-8"
+    ],
+    "url": "https://github.com/theRenard/PICO-8-Dungeon-Generator",
+    "stars": null,
+    "pushedAt": "2025-09-08T00:10:44+02:00",
+    "entries": 5,
+    "lastEntry": "2025-09-08",
+    "intro": "A small library that builds random dungeons (rooms, winding corridors, doors and a few exits) inside the tight token budget of a PICO-8 cart. It follows the \"rooms and mazes\" recipe and the growing-tree maze algorithm. The repo also keeps a tiny demo cart to wander around the result."
+  },
+  {
+    "repo": "RcSwitch-to-homekit",
+    "title": "RcSwitch to HomeKit",
+    "summary": "Two way communication between cheap 433 MHz remote-control outlets and HomeKit, through an ESP8266, MQTT and Node-RED. Use the remote or Siri, and both stay in sync.",
+    "status": "paused",
+    "started": "2019-06-21",
+    "stack": [
+      "C++",
+      "PlatformIO",
+      "ESP8266",
+      "RC-Switch",
+      "MQTT",
+      "Node-RED",
+      "Homebridge"
+    ],
+    "url": "https://github.com/theRenard/RcSwitch-to-homekit",
+    "stars": null,
+    "pushedAt": "2023-07-03T15:17:43+02:00",
+    "entries": 3,
+    "lastEntry": "2023-07-03",
+    "intro": "A small ESP8266 listens to the 433 MHz remote, tells HomeKit what happened over MQTT, and does the reverse when HomeKit wants to flip an outlet. The remote keeps working like it always did, which was the whole point."
+  },
+  {
+    "repo": "2D_Platformer",
+    "title": "2D Platformer",
+    "summary": "A platformer character in Cocos Creator that walks, jumps twice, slides down walls and bounces off them, built by following a tutorial series.",
+    "status": "paused",
+    "started": "2023-02-12",
+    "stack": [
+      "Cocos Creator",
+      "TypeScript",
+      "Tiled"
+    ],
+    "url": "https://github.com/theRenard/2D_Platformer",
+    "stars": null,
+    "pushedAt": "2023-03-18T17:33:03+01:00",
+    "entries": 2,
+    "lastEntry": "2023-03-18",
+    "intro": "A small platformer where all the work goes into one character and how it feels to control. The level is just there so the character has something to hit."
+  },
+  {
+    "repo": "cocos-creator-2d-pathfind",
+    "title": "2D Pathfinding in Cocos Creator",
+    "summary": "A small Cocos Creator 3.6 demo where enemies find their way across a tilemap to the player with A*.",
+    "status": "finished",
+    "started": "2022-11-18",
+    "stack": [
+      "TypeScript",
+      "Cocos Creator",
+      "Tiled",
+      "pathfinding.js"
+    ],
+    "url": "https://github.com/theRenard/cocos-creator-2d-pathfind",
+    "stars": null,
+    "pushedAt": "2023-02-20T18:13:25+01:00",
+    "entries": 3,
+    "lastEntry": "2023-02-20",
+    "intro": "A demo built over about three months: a Tiled map, a player, and enemies that chase the player around obstacles. It ended up with a live demo and a blog article."
+  },
+  {
+    "repo": "cocos-creator-tiled-collider-creator",
+    "title": "Tiled Collider Generator",
+    "summary": "A Cocos Creator script that reads a Tiled map and builds physics colliders for it automatically, so I stop drawing them by hand.",
+    "status": "finished",
+    "started": "2022-10-04",
+    "stack": [
+      "TypeScript",
+      "Cocos Creator",
+      "Tiled",
+      "hull.js",
+      "density-clustering"
+    ],
+    "url": "https://github.com/theRenard/cocos-creator-tiled-collider-creator",
+    "stars": null,
+    "pushedAt": "2023-01-25T14:11:28+01:00",
+    "entries": 3,
+    "lastEntry": "2023-01-25",
+    "intro": "A small demo (and a blog article) about one annoying problem: you draw a level in Tiled, and now someone has to make it solid. The script groups the tiles into clusters and wraps each cluster in a polygon collider."
+  },
+  {
+    "repo": "cocos-creator-laser-defender",
+    "title": "Laser Defender",
+    "summary": "A vertical space shooter in Cocos Creator, following a GameDev.tv course and then wandering off the syllabus with homing missiles.",
+    "status": "finished",
+    "started": "2022-10-23",
+    "stack": [
+      "TypeScript",
+      "Cocos Creator"
+    ],
+    "url": "https://github.com/theRenard/cocos-creator-laser-defender",
+    "stars": null,
+    "pushedAt": "2023-01-09T09:28:46+01:00",
+    "entries": 4,
+    "lastEntry": "2023-01-09",
+    "intro": "A clone of the Laser Defender game from a GameDev.tv course, rebuilt in Cocos Creator 3.6 instead of Unity. Waves of enemies, a scrolling starfield, particles, sound, a score and a few extras of my own."
+  },
+  {
+    "repo": "renard.land",
+    "title": "Renard Land",
+    "summary": "A blog about learning game development with Cocos Creator, written for the version of me who got stuck.",
+    "status": "paused",
+    "started": "2022-11-20",
+    "stack": [
+      "VitePress",
+      "Vue 3",
+      "Markdown",
+      "Cocos Creator"
+    ],
+    "url": "https://github.com/theRenard/renard.land",
+    "stars": null,
+    "pushedAt": "2023-01-29T09:15:32+01:00",
     "entries": 1,
-    "lastEntry": "2024-03-02",
-    "intro": ""
+    "lastEntry": "2022-12-27",
+    "intro": "Every article here started as a question I couldn't find a straight answer to, and ended as a tutorial with a game you can play inside the page."
+  },
+  {
+    "repo": "vue-three-playground",
+    "title": "Three.js Playground",
+    "summary": "A Vue sandbox of small Three.js experiments, with one street lit by fireflies that actually made it into the diary.",
+    "status": "paused",
+    "started": "2021-05-25",
+    "stack": [
+      "Vue 2",
+      "TypeScript",
+      "Three.js",
+      "GLSL",
+      "GSAP",
+      "Phaser"
+    ],
+    "url": "https://github.com/theRenard/vue-three-playground",
+    "stars": null,
+    "pushedAt": "2021-08-10T23:19:29+02:00",
+    "entries": 1,
+    "lastEntry": "2021-07-15",
+    "intro": "A sandbox for everything I wanted to try with Three.js and shaders, one route per experiment. Some of them even have a model, a texture and a reason to exist."
+  },
+  {
+    "repo": "Pen-Thermodynamics",
+    "title": "Thermodynamics (a Sass experiment)",
+    "summary": "A book cover made of sliding circles, built with nothing but Pug and Sass loops, in homage to an animated series of vintage covers.",
+    "status": "finished",
+    "started": "2021-02-04",
+    "stack": [
+      "Sass",
+      "Pug",
+      "CSS animations",
+      "Parcel"
+    ],
+    "url": "https://github.com/theRenard/Pen-Thermodynamics",
+    "stars": null,
+    "pushedAt": "2021-02-04T11:45:26+01:00",
+    "entries": 2,
+    "lastEntry": "2021-02-04",
+    "intro": "A single animated book cover, \"Thermodynamics\" by Enrico Fermi, drawn with CSS only: two sets of eleven big circles sliding in opposite directions."
+  },
+  {
+    "repo": "Nuvola",
+    "title": "Nuvola",
+    "summary": "A cloud-shaped lamp, built on an ESP8266 that talks MQTT: ten neopixels, a button, and temperature, humidity and sound sensors, all reachable from HomeKit.",
+    "status": "paused",
+    "started": "2019-05-27",
+    "stack": [
+      "C++",
+      "PlatformIO",
+      "ESP8266",
+      "MQTT",
+      "NeoPixel",
+      "Node-RED",
+      "homebridge"
+    ],
+    "url": "https://github.com/theRenard/Nuvola",
+    "stars": null,
+    "pushedAt": "2020-02-01T23:53:47+01:00",
+    "entries": 3,
+    "lastEntry": "2020-02-01",
+    "intro": "A very personal project: a lamp that publishes its state and its sensor readings over MQTT, while a Node-RED and homebridge setup turns those messages into Siri actions and back."
+  },
+  {
+    "repo": "Rabbit",
+    "title": "Rabbit",
+    "summary": "A broken Nabaztag gets a second life: a custom PCB with an ESP8266, a sound player, motors and LEDs, plus a small Vue app to build sound sequences and send them to the rabbit.",
+    "status": "paused",
+    "started": "2019-08-21",
+    "stack": [
+      "C++",
+      "PlatformIO",
+      "ESP8266",
+      "MQTT",
+      "Vue.js",
+      "EasyEDA"
+    ],
+    "url": "https://github.com/theRenard/Rabbit",
+    "stars": null,
+    "pushedAt": "2020-01-28T01:04:10+01:00",
+    "entries": 4,
+    "lastEntry": "2020-01-28",
+    "intro": "A Nabaztag with a dead brain, a hand-drawn circuit, firmware that listens to MQTT messages, and a web page where you drag sounds around and press \"Send to Rabbit\"."
+  },
+  {
+    "repo": "Yummi-Cal",
+    "title": "Yummi-Cal",
+    "summary": "A LESS and CSS theme that turns the jQuery datepick calendar into something with a bit more attitude.",
+    "status": "finished",
+    "started": "2012-08-27",
+    "stack": [
+      "LESS",
+      "CSS",
+      "JavaScript",
+      "jQuery"
+    ],
+    "url": "https://github.com/theRenard/Yummi-Cal",
+    "stars": null,
+    "pushedAt": "2020-01-27T22:58:23+01:00",
+    "entries": 2,
+    "lastEntry": "2020-01-27",
+    "intro": "A skin for Keith Wood's jQuery datepick, built under the name Gummibear Lab. A LESS file to customise, a CSS file to just use, two small scripts and a demo page."
+  },
+  {
+    "repo": "Yummi-loader",
+    "title": "Yummi-loader",
+    "summary": "A LESS file full of CSS3 transitions that makes a page fade and scale in, one element after another.",
+    "status": "finished",
+    "started": "2013-09-27",
+    "stack": [
+      "LESS",
+      "CSS3",
+      "JavaScript",
+      "jQuery"
+    ],
+    "url": "https://github.com/theRenard/Yummi-loader",
+    "stars": null,
+    "pushedAt": "2020-01-27T22:56:53+01:00",
+    "entries": 2,
+    "lastEntry": "2020-01-27",
+    "intro": "A tiny page-load effect. Put the class `off` on the body, swap it for `on` when the page has loaded, and every element with an `anim_n` class appears with its own delay."
+  },
+  {
+    "repo": "node-red-led-control",
+    "title": "Node-RED LED Control",
+    "summary": "A Node-RED node that scrolls text on an 8x8 LED matrix wired to a Raspberry Pi, letter by letter.",
+    "status": "paused",
+    "started": "2018-06-12",
+    "stack": [
+      "JavaScript",
+      "Node-RED",
+      "Node.js",
+      "Raspberry Pi",
+      "rpi-led-control"
+    ],
+    "url": "https://github.com/theRenard/node-red-led-control",
+    "stars": null,
+    "pushedAt": "2018-07-01T19:22:44+02:00",
+    "entries": 4,
+    "lastEntry": "2018-07-01",
+    "intro": "A small Node-RED package: feed a string into the `led-controller` node and it shows each character on an LED matrix through a hand-written font table, then passes the message on when it is done. Pins, delay and brightness are set from the editor."
   }
 ]

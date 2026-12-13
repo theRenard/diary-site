@@ -48,6 +48,7 @@ const full = title === site.title ? title : `${title} · ${site.title}`;
         <nav class="mono" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;font-size:13px" aria-label="Main">
           <a class="navlink" href={url('#about')}>about</a>
           <a class="navlink" href={url('projects/')}>projects</a>
+          <a class="navlink" href={url('tools/')}>tools</a>
           <a class="navlink" href={url('#study')}>study</a>
           <a class="navlink" href={url('#entries-section')}>entries</a>
           <a class="navlink" href={url('archive/')}>archive</a>
@@ -72,9 +73,9 @@ const full = title === site.title ? title : `${title} · ${site.title}`;
         <span>{site.name.toLowerCase()}/diary · {site.year}</span>
         <div style="display:flex;flex-wrap:wrap;gap:24px">
           <a href={site.github}>GitHub</a>
-          <a href={site.email}>Email</a>
+          <a href={site.mastodon} rel="me">Mastodon</a>
           <a href={url('rss.xml')}>RSS</a>
-          <a href="#top">back to top ↑</a>
+          <a href="#top">back to the top, coward ↑</a>
         </div>
       </div>
     </footer>

@@ -6,16 +6,16 @@ import { getEntries, groupByYear, entryUrl, fmtShort } from '../lib/diary';
 const groups = groupByYear(await getEntries());
 ---
 
-<Layout title="Archive" description="All diary entries, by year.">
+<Layout title="Archive" description="All diary entries, by year. Yes, all of them.">
   <div class="row">
     <div class="col" style="padding:80px 32px 64px;display:flex;flex-direction:column;gap:20px">
-      <span class="mono" style="font-size:13px;color:var(--acc)">// all entries</span>
+      <span class="mono" style="font-size:13px;color:var(--acc)">// every single entry, no take-backs</span>
       <h1 style="margin:0;font-size:56px;line-height:1.06;font-weight:600;letter-spacing:-0.035em">Archive</h1>
       <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
     </div>
   </div>
   <Strip />
-  {groups.length === 0 && <div class="row"><div class="col empty">No chapters published yet.</div></div>}
+  {groups.length === 0 && <div class="row"><div class="col empty">Nothing here yet. Suspiciously tidy.</div></div>}
   {groups.map(([year, list]) => (
     <>
       <div class="row"><div class="col yr">{year}</div></div>

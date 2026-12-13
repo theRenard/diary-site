@@ -60,9 +60,11 @@ Required fields: `title`, `date`, `status`. The others are optional but recommen
 
 ## Chapter body
 
-- 200-600 words. First person, English, concrete.
+- 200-600 words. First person, English, concrete, informal and funny: laugh at the detours, the rewrites and the blunders, but only with jokes grounded in what really happened.
 - Free structure, but usually: where it starts, what was done, what went wrong, what was learned.
-- Cite commits with the short hash, for example `a1b2c3d`.
+- No temporal references in the text (no dates, months, years, times, "a month later"): the date lives only in the frontmatter. Use "then" and "after that".
+- Never mention commits, hashes or git explicitly in titles, summaries or text. Say what was done ("I rewrote it"), not "the commit". Titles are evocative, not literal captions.
+- Include one to three short code blocks (5-25 lines) copied from the real code of that period, with the language tag. Never invent code.
 - Images: `![caption](assets/name.png)`. Paths relative to `assets/` are rewritten by the site. You can also write `../assets/name.png`.
 - Diagrams: Mermaid code blocks. The site shows them as code if rendering is not enabled.
 

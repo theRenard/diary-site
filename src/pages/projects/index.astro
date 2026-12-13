@@ -9,7 +9,7 @@ const projects = getProjects();
 <Layout title="Projects" description="The projects told in the diary.">
   <div class="row">
     <div class="col" style="padding:80px 32px 64px;display:flex;flex-direction:column;gap:20px">
-      <span class="mono" style="font-size:13px;color:var(--acc)">// repositories with a diary</span>
+      <span class="mono" style="font-size:13px;color:var(--acc)">// repositories that got the diary treatment</span>
       <h1 style="margin:0;font-size:56px;line-height:1.06;font-weight:600;letter-spacing:-0.035em">Projects</h1>
       <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
     </div>
@@ -17,7 +17,7 @@ const projects = getProjects();
   <Strip />
   <div class="row">
     <div class="col" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:1px;background:var(--line)">
-      {projects.length === 0 && <div class="cell"><p>No projects yet.</p></div>}
+      {projects.length === 0 && <div class="cell"><p>No projects yet. Go start something.</p></div>}
       {projects.map((p) => (
         <a class="cell" href={url(`projects/${p.repo}/`)}>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">

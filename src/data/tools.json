@@ -1,0 +1,52 @@
+[
+  {
+    "slug": "raycast-ai-agent",
+    "title": "AI Agent for Raycast",
+    "summary": "A Raycast extension that chats with Claude, Codex or any ACP agent, using your existing login instead of an API key. It can attach the selected text, the clipboard or a browser tab.",
+    "stack": [
+      "TypeScript",
+      "Raycast",
+      "ACP"
+    ],
+    "builtWith": "Claude",
+    "repo": "theRenard/raycast-ai-agent"
+  },
+  {
+    "slug": "zed-pico8",
+    "title": "PICO-8 for Zed",
+    "summary": "A Zed extension for PICO-8: syntax highlighting for .p8 carts, more than a hundred snippets, a language server and a task to run the cart.",
+    "stack": [
+      "Rust",
+      "Python",
+      "tree-sitter",
+      "Zed"
+    ],
+    "builtWith": "Claude",
+    "repo": "theRenard/zed-pico8"
+  },
+  {
+    "slug": "gamenative-check",
+    "title": "Game Check",
+    "summary": "A browser extension (Safari, Chrome, Firefox) plus a Raycast command that shows on a game's store page how it runs on GameNative, based on the library you import from Steam or GOG.",
+    "stack": [
+      "JavaScript",
+      "Safari",
+      "Raycast"
+    ],
+    "builtWith": "Claude",
+    "repo": "theRenard/gamenative-check"
+  },
+  {
+    "slug": "bulletml-ts",
+    "title": "bulletml-ts",
+    "summary": "A TypeScript parser and runner for BulletML, the language that describes bullet-hell patterns, with no dependencies, a live playground and an export to PICO-8 Lua. Vibe coded, and proud of the benchmark.",
+    "stack": [
+      "TypeScript",
+      "BulletML",
+      "Lua",
+      "PICO-8"
+    ],
+    "builtWith": "Claude",
+    "repo": "theRenard/bulletml-ts"
+  }
+]

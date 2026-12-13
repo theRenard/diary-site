@@ -9,13 +9,15 @@ const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 /** Builds an internal URL respecting the site base (GitHub Pages). */
 export const url = (path = ''): string => `${BASE}/${path.replace(/^\//, '')}`;
 
-/** Published chapters, newest first. */
+/** Published chapters, newest first. The dev server also shows drafts, as a preview. */
 export async function getEntries(): Promise<Entry[]> {
-  const all = await getCollection('diary', (e) => e.data.status === 'published');
+  const all = await getCollection('diary', (e) => import.meta.env.DEV || e.data.status === 'published');
   return all.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 
-export const getProjects = (): Project[] => projectsData;
+/** Projects, newest first (by start date). */
+export const getProjects = (): Project[] =>
+  [...projectsData].sort((a, b) => (b.started ?? '').localeCompare(a.started ?? ''));
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const fmtDate = (d: Date): string => `${String(d.getUTCDate()).padStart(2, '0')} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;

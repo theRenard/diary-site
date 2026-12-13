@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Strip from '../components/Strip.astro';
 import EntryRow from '../components/EntryRow.astro';
+import ToolCards from '../components/ToolCards.astro';
 import site from '../data/site.json';
 import { getEntries, getProjects, allTags, url } from '../lib/diary';
 
@@ -28,7 +29,7 @@ const projects = getProjects().slice(0, 3);
       <h1 class="rise" style="animation-delay:.15s;margin:0;font-size:64px;line-height:1.04;font-weight:600;letter-spacing:-0.035em;max-width:560px;text-wrap:balance">{site.headline}</h1>
       <p class="rise" style="animation-delay:.3s;margin:0;font-size:19px;line-height:1.6;color:var(--mut);max-width:600px;text-wrap:pretty">{site.lead}</p>
       <div class="rise" style="animation-delay:.42s;display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:12px">
-        <a class="btn btn-p" href="#entries-section">Read the latest entries<span class="ar" aria-hidden="true">↓</span></a>
+        <a class="btn btn-p" href="#entries-section">Read the latest mess<span class="ar" aria-hidden="true">↓</span></a>
         <a class="btn btn-s btn2" href="#about">About me<span class="ar" aria-hidden="true" style="color:var(--acc)">→</span></a>
       </div>
       <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
@@ -54,11 +55,11 @@ const projects = getProjects().slice(0, 3);
   <Strip />
 
   <div id="projects" class="row">
-    <div class="col sechead"><h2>Projects</h2><span>what I'm building</span></div>
+    <div class="col sechead"><h2>Projects</h2><span>things I started</span></div>
   </div>
   <div class="row">
     <div class="col" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:1px;background:var(--line)">
-      {projects.length === 0 && <div class="cell"><p>No projects yet. Run <code>npm run aggregate</code>.</p></div>}
+      {projects.length === 0 && <div class="cell"><p>Nothing to see yet. Run <code>npm run aggregate</code>.</p></div>}
       {projects.map((p) => (
         <a class="cell" href={url(`projects/${p.repo}/`)}>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
@@ -81,8 +82,15 @@ const projects = getProjects().slice(0, 3);
 
   <Strip />
 
+  <div id="tools" class="row">
+    <div class="col sechead"><h2>Tools</h2><span>built with Claude, no diary needed</span></div>
+  </div>
+  <div class="row"><ToolCards /></div>
+
+  <Strip />
+
   <div id="study" class="row">
-    <div class="col sechead"><h2>Study</h2><span>what I'm learning</span></div>
+    <div class="col sechead"><h2>Study</h2><span>things I'm slowly learning</span></div>
   </div>
   {site.study.map((s) => (
     <div class="row">
@@ -97,7 +105,7 @@ const projects = getProjects().slice(0, 3);
   <Strip />
 
   <div id="entries-section" class="row">
-    <div class="col sechead" style="padding-bottom:28px"><h2>Recent entries</h2><span>newest first</span></div>
+    <div class="col sechead" style="padding-bottom:28px"><h2>Recent entries</h2><span>freshest mistakes first</span></div>
   </div>
   <div class="row">
     <div class="col" style="padding:20px 32px;display:flex;flex-wrap:wrap;gap:8px" role="group" aria-label="Filter entries by tag" id="filters">
@@ -106,12 +114,12 @@ const projects = getProjects().slice(0, 3);
     </div>
   </div>
   <div id="entries">
-    {latest.length === 0 && <div class="row"><div class="col empty">No chapters published yet.</div></div>}
+    {latest.length === 0 && <div class="row"><div class="col empty">Nothing here yet. Suspiciously tidy.</div></div>}
     {latest.map((e) => <EntryRow entry={e} />)}
   </div>
   <div class="row">
     <a class="col mono" href={url('archive/')} style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:28px 32px;font-size:14px">
-      <span>Full archive</span><span aria-hidden="true">→</span>
+      <span>The whole embarrassing archive</span><span aria-hidden="true">→</span>
       <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
     </a>
   </div>
