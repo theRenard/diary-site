@@ -1,21 +1,21 @@
 {
   "name": "Dan",
   "title": "<caro_diario/>",
-  "description": "Appunti su progetti, studio e tentativi andati male.",
-  "eyebrow": "// diario di lavoro, in pubblico",
-  "headline": "Quello che costruisco e quello che imparo, giorno dopo giorno.",
-  "lead": "Appunti brevi su progetti, studio e tentativi andati male. Scritti per ricordare, non per fare bella figura.",
+  "description": "Notes on projects, study and attempts that went wrong.",
+  "eyebrow": "// a work diary, in public",
+  "headline": "What I build and what I learn, day after day.",
+  "lead": "Short notes on projects, study and attempts that went wrong. Written to remember, not to look good.",
   "hudLabel": "OBJ // COMMODORE 64",
   "hudInfo": "SCAN 100% · 5.5K PT",
-  "bio": "[DA COMPILARE: una frase su cosa fai e su cosa ti interessa.]",
-  "bioMore": "[DA COMPILARE: due o tre righe su cosa stai studiando ora e sui progetti a cui lavori.]",
-  "topics": ["[argomento 1]", "[argomento 2]", "[argomento 3]"],
+  "bio": "[TO FILL IN: one sentence on what you do and what interests you.]",
+  "bioMore": "[TO FILL IN: two or three lines on what you are studying now and the projects you work on.]",
+  "topics": ["[topic 1]", "[topic 2]", "[topic 3]"],
   "study": [
-    { "kind": "[CORSO]", "title": "[Cosa stai studiando]", "text": "[DA COMPILARE: perché l'hai scelto e cosa hai capito finora.]", "status": "[stato]" },
-    { "kind": "[LIBRO]", "title": "[Cosa stai leggendo]", "text": "[DA COMPILARE: un appunto o una citazione che ti è rimasta.]", "status": "[stato]" },
-    { "kind": "[ARGOMENTO]", "title": "[Cosa vuoi approfondire]", "text": "[DA COMPILARE: un'idea da esplorare prossimamente.]", "status": "[stato]" }
+    { "kind": "[COURSE]", "title": "[What you are studying]", "text": "[TO FILL IN: why you chose it and what you have understood so far.]", "status": "[status]" },
+    { "kind": "[BOOK]", "title": "[What you are reading]", "text": "[TO FILL IN: a note or a quote that stayed with you.]", "status": "[status]" },
+    { "kind": "[TOPIC]", "title": "[What you want to dig into]", "text": "[TO FILL IN: an idea to explore next.]", "status": "[status]" }
   ],
-  "github": "https://github.com/[IL-TUO-UTENTE-GITHUB]",
-  "email": "mailto:[la-tua-email]",
+  "github": "https://github.com/theRenard",
+  "email": "mailto:[your-email]",
   "year": "2026"
 }

@@ -12,7 +12,7 @@ const full = title === site.title ? title : `${title} · ${site.title}`;
 ---
 
 <!doctype html>
-<html lang="it" data-theme="dark">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -43,15 +43,15 @@ const full = title === site.title ? title : `${title} · ${site.title}`;
         style="padding:0 32px;min-height:72px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px"
       >
         <a class="mono" href={url()} style="font-size:15px;color:var(--fg);font-weight:500">
-          {site.name.toLowerCase()}<span style="color:var(--acc)">/</span>diario
+          {site.name.toLowerCase()}<span style="color:var(--acc)">/</span>diary
         </a>
-        <nav class="mono" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;font-size:13px" aria-label="Principale">
-          <a class="navlink" href={url('#chi-sono')}>chi sono</a>
-          <a class="navlink" href={url('progetti/')}>progetti</a>
-          <a class="navlink" href={url('#studio')}>studio</a>
-          <a class="navlink" href={url('#voci')}>voci</a>
-          <a class="navlink" href={url('archivio/')}>archivio</a>
-          <button type="button" class="tg" id="theme-toggle" aria-label="Cambia tema chiaro o scuro">tema</button>
+        <nav class="mono" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;font-size:13px" aria-label="Main">
+          <a class="navlink" href={url('#about')}>about</a>
+          <a class="navlink" href={url('projects/')}>projects</a>
+          <a class="navlink" href={url('#study')}>study</a>
+          <a class="navlink" href={url('#entries-section')}>entries</a>
+          <a class="navlink" href={url('archive/')}>archive</a>
+          <button type="button" class="tg" id="theme-toggle" aria-label="Switch between light and dark theme">theme</button>
         </nav>
         <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
       </header>
@@ -69,12 +69,12 @@ const full = title === site.title ? title : `${title} · ${site.title}`;
         class="col mono"
         style="padding:48px 32px;display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between;font-size:13px;color:var(--mut)"
       >
-        <span>{site.name.toLowerCase()}/diario · {site.year}</span>
+        <span>{site.name.toLowerCase()}/diary · {site.year}</span>
         <div style="display:flex;flex-wrap:wrap;gap:24px">
           <a href={site.github}>GitHub</a>
           <a href={site.email}>Email</a>
           <a href={url('rss.xml')}>RSS</a>
-          <a href="#top">torna su ↑</a>
+          <a href="#top">back to top ↑</a>
         </div>
       </div>
     </footer>
@@ -85,7 +85,7 @@ const full = title === site.title ? title : `${title} · ${site.title}`;
         if (!btn) return;
         var root = document.documentElement;
         var label = function () {
-          btn.textContent = 'tema: ' + (root.dataset.theme === 'light' ? 'chiaro' : 'scuro');
+          btn.textContent = 'theme: ' + (root.dataset.theme === 'light' ? 'light' : 'dark');
         };
         label();
         btn.addEventListener('click', function () {

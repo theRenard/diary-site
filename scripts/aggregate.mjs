@@ -1,17 +1,17 @@
 #!/usr/bin/env node
-// Raccoglie le cartelle diary/ dal ramo "diary" di ogni repository (online su GitHub e/o
-// in cartelle locali) e le trasforma nei contenuti del sito.
+// Collects the diary/ folders from the "diary" branch of each repository (online on GitHub and/or
+// in local folders) and turns them into the site content.
 //
-// Uso:
-//   node scripts/aggregate.mjs                       usa la configurazione di diary.config.json
-//   node scripts/aggregate.mjs --source local        solo cartelle locali
-//   node scripts/aggregate.mjs --source github       solo GitHub
-//   node scripts/aggregate.mjs --repo nome-repo      solo quel repo
-//   node scripts/aggregate.mjs --include-drafts      include anche i capitoli in bozza (anteprima)
-//   node scripts/aggregate.mjs --dry-run             mostra cosa farebbe senza scrivere
+// Usage:
+//   node scripts/aggregate.mjs                       uses the settings in diary.config.json
+//   node scripts/aggregate.mjs --source local        local folders only
+//   node scripts/aggregate.mjs --source github       GitHub only
+//   node scripts/aggregate.mjs --repo repo-name      that repo only
+//   node scripts/aggregate.mjs --include-drafts      also include draft chapters (preview)
+//   node scripts/aggregate.mjs --dry-run             show what it would do without writing
 //
-// Scrive:
-//   src/content/diary/<repo>/<capitolo>.md
+// Writes:
+//   src/content/diary/<repo>/<chapter>.md
 //   public/diary/<repo>/assets/*
 //   src/data/projects.json
 import { execFileSync } from 'node:child_process';
@@ -39,10 +39,10 @@ const base = (config.site?.base || process.env.SITE_BASE || '/').replace(/\/?$/,
 const publish = includeDrafts ? ['draft', 'published'] : config.publish || ['published'];
 
 const log = (...m) => console.log(...m);
-const warn = (...m) => console.warn('avviso:', ...m);
+const warn = (...m) => console.warn('warning:', ...m);
 
-// ---------- sorgenti ----------
-// Ogni sorgente restituisce { name, url, source, description?, language?, stars?, pushedAt?, files: Map<path, Buffer> }
+// ---------- sources ----------
+// Each source returns { name, url, source, description?, language?, stars?, pushedAt?, files: Map<path, Buffer> }
 
 const included = (name) => {
   if (onlyRepo) return name === onlyRepo;
@@ -53,7 +53,7 @@ const included = (name) => {
 
 const isDiaryPath = (p) => p.startsWith('diary/') && !posix.basename(p).startsWith('.');
 
-// --- locale ---
+// --- local ---
 const expand = (p) => (p.startsWith('~') ? join(homedir(), p.slice(1)) : resolve(p));
 const git = (repo, ...a) => execFileSync('git', ['-C', repo, ...a], { maxBuffer: 512 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
 
@@ -61,12 +61,12 @@ function readLocal() {
   const found = [];
   for (const rootDir of (config.localRoots || []).map(expand)) {
     if (!existsSync(rootDir)) {
-      warn(`cartella locale non trovata: ${rootDir}`);
+      warn(`local folder not found: ${rootDir}`);
       continue;
     }
     for (const entry of readdirSync(rootDir)) {
       const repo = join(rootDir, entry);
-      // Salta i worktree (hanno un file .git, non una cartella): per esempio <repo>-diary.
+      // Skip worktrees (they have a .git file, not a folder): for example <repo>-diary.
       if (!statSync(repo).isDirectory() || !existsSync(join(repo, '.git')) || !statSync(join(repo, '.git')).isDirectory()) continue;
       let ref = null;
       for (const r of [branch, `origin/${branch}`]) {
@@ -75,7 +75,7 @@ function readLocal() {
           ref = r;
           break;
         } catch {
-          /* prova il prossimo */
+          /* try the next one */
         }
       }
       if (!ref) continue;
@@ -89,7 +89,7 @@ function readLocal() {
           url = `https://github.com/${m[1]}/${m[2]}`;
         }
       } catch {
-        /* nessun remote */
+        /* no remote */
       }
       if (!included(name)) continue;
       const paths = git(repo, 'ls-tree', '-r', '--name-only', '-z', ref, '--', 'diary')
@@ -103,7 +103,7 @@ function readLocal() {
       try {
         pushedAt = git(repo, 'log', '-1', '--format=%aI', 'HEAD').toString().trim() || null;
       } catch {
-        /* nessun commit */
+        /* no commits */
       }
       found.push({ name, url, source: 'local', pushedAt, files });
     }
@@ -125,7 +125,7 @@ function githubToken() {
 async function readGithub() {
   const user = config.github?.user;
   if (!user || user.startsWith('[')) {
-    warn('github.user non configurato in diary.config.json: salto GitHub');
+    warn('github.user not set in diary.config.json: skipping GitHub');
     return [];
   }
   const token = githubToken();
@@ -133,11 +133,11 @@ async function readGithub() {
   const api = async (path, raw = false) => {
     const res = await fetch(`https://api.github.com${path}`, { headers: raw ? { ...headers, Accept: 'application/vnd.github.raw+json' } : headers });
     if (res.status === 404) return null;
-    if (!res.ok) throw new Error(`GitHub ${res.status} su ${path}`);
+    if (!res.ok) throw new Error(`GitHub ${res.status} on ${path}`);
     return raw ? Buffer.from(await res.arrayBuffer()) : res.json();
   };
 
-  // Elenco repo
+  // Repo list
   const repos = [];
   for (let page = 1; page < 50; page++) {
     const list = config.github.includePrivate && token
@@ -147,7 +147,7 @@ async function readGithub() {
     repos.push(...list);
     if (list.length < 100) break;
   }
-  log(`GitHub: ${repos.length} repository trovati per ${user}`);
+  log(`GitHub: ${repos.length} repositories found for ${user}`);
 
   const found = [];
   const queue = repos.filter((r) => !(config.github.skipForks !== false && r.fork) && included(r.name));
@@ -175,7 +175,7 @@ async function readGithub() {
   return found;
 }
 
-// ---------- elaborazione ----------
+// ---------- processing ----------
 const dateFromName = (file) => {
   const m = file.match(/^(\d{4})-(\d{2})(?:-(\d{2}))?/);
   return m ? `${m[1]}-${m[2]}-${m[3] || '01'}` : null;
@@ -210,7 +210,7 @@ function build(repo) {
     const file = posix.basename(path);
     const { data, body, hasFrontmatter } = parse(buf.toString('utf8'));
     if (!hasFrontmatter || !data.title) {
-      warn(`${repo.name}/${file}: manca il frontmatter o il titolo, salto`);
+      warn(`${repo.name}/${file}: missing frontmatter or title, skipping`);
       result.skipped++;
       continue;
     }
@@ -221,7 +221,7 @@ function build(repo) {
     }
     const date = toIso(data.date) || dateFromName(file);
     if (!date) {
-      warn(`${repo.name}/${file}: manca la data, salto`);
+      warn(`${repo.name}/${file}: missing date, skipping`);
       result.skipped++;
       continue;
     }
@@ -246,7 +246,7 @@ function build(repo) {
     repo: repo.name,
     title: index.title || repo.name,
     summary: index.summary || repo.description || '',
-    status: index.status || 'attivo',
+    status: index.status || 'active',
     started: toIso(index.started) || null,
     stack: Array.isArray(index.stack) ? index.stack : repo.language ? [repo.language] : [],
     url: repo.url || null,
@@ -265,7 +265,7 @@ async function main() {
   if (source === 'local' || source === 'both') found.push(...readLocal());
   if (source === 'github' || source === 'both') found.push(...(await readGithub()));
 
-  // Stesso repo da due sorgenti: vince quella indicata in config.prefer (default local).
+  // Same repo from two sources: the one named in config.prefer wins (default local).
   const prefer = config.prefer || 'local';
   const byName = new Map();
   for (const r of found) {
@@ -273,18 +273,18 @@ async function main() {
     if (!prev || r.source === prefer) byName.set(r.name, r);
   }
   const repos = [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
-  log(`Diari trovati: ${repos.length}`);
+  log(`Diaries found: ${repos.length}`);
 
   const built = repos.map((r) => ({ repo: r, ...build(r) }));
   const total = built.reduce((s, b) => s + b.entries.length, 0);
-  for (const b of built) log(`  ${b.repo.name.padEnd(32)} ${String(b.entries.length).padStart(3)} capitoli  (${b.repo.source}${b.skipped ? `, ${b.skipped} saltati` : ''})`);
+  for (const b of built) log(`  ${b.repo.name.padEnd(32)} ${String(b.entries.length).padStart(3)} chapters  (${b.repo.source}${b.skipped ? `, ${b.skipped} skipped` : ''})`);
 
   if (dryRun) {
-    log('Dry run: nessun file scritto.');
+    log('Dry run: no files written.');
     return;
   }
   if (!repos.length) {
-    warn('nessun diario trovato: lascio invariati i contenuti esistenti (compreso l\'esempio).');
+    warn('no diaries found: leaving the existing content unchanged (including the example).');
     return;
   }
 
@@ -308,7 +308,7 @@ async function main() {
   }
   const projects = built.map((b) => b.project).sort((a, b) => (b.lastEntry || b.pushedAt || '').localeCompare(a.lastEntry || a.pushedAt || ''));
   writeFileSync(join(ROOT, 'src/data/projects.json'), JSON.stringify(projects, null, 2) + '\n');
-  log(`Scritti ${total} capitoli e ${projects.length} progetti.`);
+  log(`Wrote ${total} chapters and ${projects.length} projects.`);
 }
 
 main().catch((e) => {

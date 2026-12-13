@@ -1,5 +1,5 @@
-// Effetti dell'hero: griglia luminosa e nuvola di punti del C64 (WebGL, nessuna dipendenza).
-// Generato dal mockup approvato. Il tema viene letto da <html data-theme="dark|light">.
+// Hero effects: glowing grid and the C64 point cloud (WebGL, no dependencies).
+// Generated from the approved mockup. The theme is read from <html data-theme="dark|light">.
 class Hero {
 get _theme() {
 return document.documentElement.dataset.theme || 'dark';

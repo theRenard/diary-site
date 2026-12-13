@@ -15,7 +15,7 @@ const entries = (await getEntries()).filter((e) => e.data.repo === project.repo)
 <Layout title={project.title} description={project.summary}>
   <div class="row">
     <div class="col" style="padding:20px 32px">
-      <a class="mono" href={url('progetti/')} style="display:inline-flex;align-items:center;min-height:44px;font-size:13px;color:var(--mut)">← tutti i progetti</a>
+      <a class="mono" href={url('projects/')} style="display:inline-flex;align-items:center;min-height:44px;font-size:13px;color:var(--mut)">← all projects</a>
       <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
     </div>
   </div>
@@ -23,7 +23,7 @@ const entries = (await getEntries()).filter((e) => e.data.repo === project.repo)
     <div class="col" style="padding:80px 32px 64px;display:flex;flex-direction:column;gap:24px">
       <div class="meta">
         <span class="chipst">{project.status}</span>
-        {project.started && <span>dal {project.started.slice(0, 4)}</span>}
+        {project.started && <span>since {project.started.slice(0, 4)}</span>}
         {project.url && <a href={project.url}>repository ↗</a>}
         {project.stack.map((s) => <span>{s}</span>)}
       </div>
@@ -34,6 +34,6 @@ const entries = (await getEntries()).filter((e) => e.data.repo === project.repo)
     </div>
   </div>
   <Strip />
-  {entries.length === 0 && <div class="row"><div class="col empty">Nessun capitolo pubblicato per questo progetto.</div></div>}
+  {entries.length === 0 && <div class="row"><div class="col empty">No chapters published for this project yet.</div></div>}
   {entries.map((e) => <EntryRow entry={e} showRepo={false} />)}
 </Layout>

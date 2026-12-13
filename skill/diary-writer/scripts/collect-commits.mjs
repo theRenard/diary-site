@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Raccoglie i commit non ancora coperti dal diario e li raggruppa in capitoli candidati.
-// Uso: node collect-commits.mjs --repo <percorso> [--since <hash>] [--max-chunk 40] [--gap-days 45] [--until <data>] [--ref HEAD]
-// Stampa un JSON su stdout. Nessuna dipendenza esterna.
+// Collects the commits not yet covered by the diary and groups them into candidate chapters.
+// Usage: node collect-commits.mjs --repo <percorso> [--since <hash>] [--max-chunk 40] [--gap-days 45] [--until <data>] [--ref HEAD]
+// Prints JSON to stdout. No external dependencies.
 import { execFileSync } from 'node:child_process';
 
 const args = process.argv.slice(2);
@@ -27,11 +27,11 @@ let raw = '';
 try {
   raw = git(...logArgs);
 } catch (e) {
-  console.error('git log fallito:', e.message);
+  console.error('git log failed:', e.message);
   process.exit(1);
 }
 
-// Tag -> commit (anche quelli annotati).
+// Tag -> commit (annotated tags too).
 const tagsByCommit = {};
 try {
   const out = git('for-each-ref', 'refs/tags', '--format=%(refname:short)%09%(objectname)%09%(*objectname)');
@@ -41,7 +41,7 @@ try {
     (tagsByCommit[commit] ||= []).push(name);
   }
 } catch {
-  /* nessun tag */
+  /* no tags */
 }
 
 const commits = raw
@@ -78,7 +78,7 @@ const commits = raw
     };
   });
 
-// Raggruppamento: nuova pausa > gapDays oppure dimensione massima.
+// Grouping: start a new chapter after a pause > gapDays or when the maximum size is reached.
 const chunks = [];
 let cur = null;
 for (const c of commits) {

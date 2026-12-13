@@ -1,10 +1,10 @@
-name: Pubblica il sito
+name: Publish the site
 
 on:
   push:
     branches: [main]
   schedule:
-    - cron: '17 5 * * *' # ogni giorno, per raccogliere i diari aggiornati
+    - cron: '17 5 * * *' # every day, to pick up updated diaries
   workflow_dispatch:
 
 permissions:
@@ -25,13 +25,13 @@ jobs:
         with:
           node-version: 22
       - run: npm install
-      - name: Raccogli i diari da GitHub
+      - name: Collect the diaries from GitHub
         env:
-          # Secret "DIARY_TOKEN": un token personale con permesso di lettura sui repository
-          # (serve solo per i repo privati; per quelli pubblici basta il token automatico).
+          # Secret "DIARY_TOKEN": a personal token with read access to repositories
+          # (only needed for private repos; the automatic token is enough for public ones).
           DIARY_TOKEN: ${{ secrets.DIARY_TOKEN || secrets.GITHUB_TOKEN }}
         run: node scripts/aggregate.mjs --source github
-      - name: Costruisci il sito
+      - name: Build the site
         env:
           SITE_URL: ${{ vars.SITE_URL }}
           SITE_BASE: ${{ vars.SITE_BASE }}

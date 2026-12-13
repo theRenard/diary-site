@@ -1,7 +1,7 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
-// I capitoli vengono scritti qui da scripts/aggregate.mjs (uno per file, in una cartella per repo).
+// Chapters are written here by scripts/aggregate.mjs (one per file, in a folder per repo).
 const diary = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/diary' }),
   schema: z.object({

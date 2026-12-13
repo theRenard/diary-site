@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// Controlla la cartella diary/ prima del salvataggio: frontmatter, immagini, segreti.
-// Uso: node check-diary.mjs <percorso>/diary
-// Esce con codice 1 se trova errori. Nessuna dipendenza esterna.
+// Checks the diary/ folder before saving: frontmatter, images, secrets.
+// Usage: node check-diary.mjs <path>/diary
+// Exits with code 1 if it finds errors. No external dependencies.
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, resolve, basename } from 'node:path';
 
 const dir = resolve(process.argv[2] || 'diary');
 if (!existsSync(dir)) {
-  console.error(`Cartella non trovata: ${dir}`);
+  console.error(`Folder not found: ${dir}`);
   process.exit(1);
 }
 
@@ -15,13 +15,13 @@ const errors = [];
 const warnings = [];
 
 const SECRET_PATTERNS = [
-  [/AKIA[0-9A-Z]{16}/, 'chiave AWS'],
-  [/gh[pousr]_[A-Za-z0-9]{30,}/, 'token GitHub'],
-  [/github_pat_[A-Za-z0-9_]{30,}/, 'token GitHub'],
-  [/xox[abprs]-[A-Za-z0-9-]{10,}/, 'token Slack'],
-  [/sk-[A-Za-z0-9]{20,}/, 'chiave API'],
-  [/-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----/, 'chiave privata'],
-  [/(?:password|passwd|pwd|secret|token|api[_-]?key)\s*[:=]\s*["']?[^\s"']{8,}/i, 'possibile credenziale'],
+  [/AKIA[0-9A-Z]{16}/, 'AWS key'],
+  [/gh[pousr]_[A-Za-z0-9]{30,}/, 'GitHub token'],
+  [/github_pat_[A-Za-z0-9_]{30,}/, 'GitHub token'],
+  [/xox[abprs]-[A-Za-z0-9-]{10,}/, 'Slack token'],
+  [/sk-[A-Za-z0-9]{20,}/, 'API key'],
+  [/-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----/, 'private key'],
+  [/(?:password|passwd|pwd|secret|token|api[_-]?key)\s*[:=]\s*["']?[^\s"']{8,}/i, 'possible credential'],
 ];
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 
@@ -46,39 +46,39 @@ for (const f of files) {
   const fm = frontmatter(text);
   if (isEntry) {
     if (!fm) {
-      errors.push(`${rel}: manca il blocco iniziale (frontmatter)`);
+      errors.push(`${rel}: missing the opening block (frontmatter)`);
     } else {
       for (const k of ['title', 'date', 'status']) {
-        if (!hasKey(fm, k)) errors.push(`${rel}: manca il campo "${k}"`);
+        if (!hasKey(fm, k)) errors.push(`${rel}: missing the field "${k}"`);
       }
       const st = fm.match(/^status\s*:\s*["']?([\w-]+)/m);
-      if (st && !['draft', 'published'].includes(st[1])) errors.push(`${rel}: status deve essere draft o published`);
-      if (!/^\d{4}-\d{2}-/.test(basename(f))) warnings.push(`${rel}: il nome file dovrebbe iniziare con AAAA-MM-`);
+      if (st && !['draft', 'published'].includes(st[1])) errors.push(`${rel}: status must be draft or published`);
+      if (!/^\d{4}-\d{2}-/.test(basename(f))) warnings.push(`${rel}: the file name should start with YYYY-MM-`);
     }
     const words = text.replace(/^---[\s\S]*?---/, '').split(/\s+/).filter(Boolean).length;
-    if (words < 80) warnings.push(`${rel}: testo molto corto (${words} parole)`);
+    if (words < 80) warnings.push(`${rel}: very short text (${words} words)`);
   }
 
-  // Immagini referenziate
+  // Referenced images
   for (const m of text.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)) {
     const target = m[1];
     if (/^(https?:)?\/\//.test(target)) continue;
     const abs = resolve(join(f, '..'), target);
     if (!existsSync(abs) && !existsSync(resolve(dir, target.replace(/^\.\.\//, '')))) {
-      errors.push(`${rel}: immagine non trovata: ${target}`);
+      errors.push(`${rel}: image not found: ${target}`);
     }
   }
 
-  // Segreti ed email
+  // Secrets and emails
   for (const [re, label] of SECRET_PATTERNS) {
-    if (re.test(text)) errors.push(`${rel}: ${label} nel testo, rimuovila`);
+    if (re.test(text)) errors.push(`${rel}: ${label} in the text, remove it`);
   }
   const emails = [...new Set(text.match(EMAIL) || [])];
-  if (emails.length) warnings.push(`${rel}: indirizzi email presenti (${emails.join(', ')}), controlla che siano pubblicabili`);
+  if (emails.length) warnings.push(`${rel}: email addresses present (${emails.join(', ')}), check that they can be published`);
 }
 
-if (!files.length) warnings.push('nessun file markdown trovato');
-for (const w of warnings) console.log(`avviso: ${w}`);
-for (const e of errors) console.log(`ERRORE: ${e}`);
-console.log(`\n${files.length} file controllati, ${errors.length} errori, ${warnings.length} avvisi.`);
+if (!files.length) warnings.push('no markdown files found');
+for (const w of warnings) console.log(`warning: ${w}`);
+for (const e of errors) console.log(`ERROR: ${e}`);
+console.log(`\n${files.length} files checked, ${errors.length} errors, ${warnings.length} warnings.`);
 process.exit(errors.length ? 1 : 0);

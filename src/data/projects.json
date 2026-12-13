@@ -1,9 +1,9 @@
 [
   {
-    "repo": "esempio-repo",
-    "title": "Repository di esempio",
-    "summary": "Progetto finto per mostrare come appaiono le schede. Sparisce al primo aggregate che trova diari veri.",
-    "status": "attivo",
+    "repo": "example-repo",
+    "title": "Example repository",
+    "summary": "Fake project showing how the cards look. It disappears at the first aggregate that finds real diaries.",
+    "status": "active",
     "started": "2024-01-15",
     "stack": ["Python", "SQLite"],
     "url": null,

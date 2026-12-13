@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 
-// Per GitHub Pages in un repo "utente.github.io" lascia SITE_BASE vuoto.
-// Per un repo di progetto (utente.github.io/diary-site) imposta SITE_BASE="/diary-site".
+// For GitHub Pages on a "user.github.io" repo, leave SITE_BASE empty.
+// For a project repo (user.github.io/diary-site), set SITE_BASE="/diary-site".
 export default defineConfig({
   site: process.env.SITE_URL || 'https://example.github.io',
   base: process.env.SITE_BASE || '/',

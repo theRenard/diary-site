@@ -1,6 +1,6 @@
-// Parser e scrittore minimale per il frontmatter dei capitoli (sottoinsieme di YAML).
-// Supporta: scalari, stringhe tra apici, liste in linea [a, b] e a trattini,
-// e mappe annidate di un livello (period:, commits:). Nessuna dipendenza.
+// Minimal parser and writer for chapter frontmatter (a subset of YAML).
+// Supports: scalars, quoted strings, inline lists [a, b] and dash lists,
+// and one-level nested maps (period:, commits:). No dependencies.
 
 const scalar = (raw) => {
   const v = raw.trim();
@@ -69,7 +69,7 @@ export function parse(text) {
     }
     const [, key, rest] = km;
     if (rest.trim() === '' || rest.trim().startsWith('#')) {
-      // blocco annidato: mappa o lista
+      // nested block: map or list
       const block = [];
       let j = i + 1;
       while (j < lines.length && (/^\s+/.test(lines[j]) || !lines[j].trim())) {

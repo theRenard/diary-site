@@ -6,16 +6,16 @@ import { getEntries, groupByYear, entryUrl, fmtShort } from '../lib/diary';
 const groups = groupByYear(await getEntries());
 ---
 
-<Layout title="Archivio" description="Tutte le voci del diario, per anno.">
+<Layout title="Archive" description="All diary entries, by year.">
   <div class="row">
     <div class="col" style="padding:80px 32px 64px;display:flex;flex-direction:column;gap:20px">
-      <span class="mono" style="font-size:13px;color:var(--acc)">// tutte le voci</span>
-      <h1 style="margin:0;font-size:56px;line-height:1.06;font-weight:600;letter-spacing:-0.035em">Archivio</h1>
+      <span class="mono" style="font-size:13px;color:var(--acc)">// all entries</span>
+      <h1 style="margin:0;font-size:56px;line-height:1.06;font-weight:600;letter-spacing:-0.035em">Archive</h1>
       <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
     </div>
   </div>
   <Strip />
-  {groups.length === 0 && <div class="row"><div class="col empty">Nessun capitolo pubblicato ancora.</div></div>}
+  {groups.length === 0 && <div class="row"><div class="col empty">No chapters published yet.</div></div>}
   {groups.map(([year, list]) => (
     <>
       <div class="row"><div class="col yr">{year}</div></div>
@@ -25,7 +25,7 @@ const groups = groupByYear(await getEntries());
             <time class="dt" style="padding:28px 32px" datetime={e.data.date.toISOString().slice(0, 10)}>{fmtShort(e.data.date)}</time>
             <div class="bd" style="flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:6px 20px;padding:24px 32px">
               <h3 style="font-size:20px">{e.data.title}</h3>
-              <span class="tag">{e.data.tags[0] ?? 'nota'} · {e.data.repo}</span>
+              <span class="tag">{e.data.tags[0] ?? 'note'} · {e.data.repo}</span>
             </div>
             <span class="go" aria-hidden="true">→</span>
           </a>

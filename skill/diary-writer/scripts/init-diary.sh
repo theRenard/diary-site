@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Crea (o riusa) il ramo orfano "diary" del repo corrente e un worktree accanto al repo.
-# Uso: bash init-diary.sh [nome-ramo]
-# Stampa come ultima riga: WORKTREE=<percorso>
+# Creates (or reuses) the orphan "diary" branch of the current repo and a worktree next to the repo.
+# Usage: bash init-diary.sh [branch-name]
+# Prints as its last line: WORKTREE=<path>
 set -euo pipefail
 
 BRANCH="${1:-diary}"
@@ -9,9 +9,9 @@ ROOT="$(git rev-parse --show-toplevel)"
 NAME="$(basename "$ROOT")"
 WT="$(dirname "$ROOT")/${NAME}-diary"
 
-# Il worktree esiste già: lo riusiamo.
+# The worktree already exists: reuse it.
 if [ -d "$WT/.git" ] || [ -f "$WT/.git" ]; then
-  echo "Worktree già presente."
+  echo "Worktree already present."
   echo "WORKTREE=$WT"
   exit 0
 fi
@@ -22,7 +22,7 @@ elif git remote get-url origin >/dev/null 2>&1 && git ls-remote --exit-code --he
   git fetch origin "$BRANCH:$BRANCH" >/dev/null 2>&1
   git worktree add "$WT" "$BRANCH" >/dev/null
 else
-  # Ramo nuovo senza storia in comune con il resto.
+  # New branch with no history in common with the rest.
   git worktree add --detach "$WT" >/dev/null
   (
     cd "$WT"
@@ -40,9 +40,9 @@ else
 }
 JSON
     git add -A
-    git commit -q -m "diary: inizializzazione"
+    git commit -q -m "diary: initialization"
   )
 fi
 
-echo "Ramo '$BRANCH' pronto."
+echo "Branch '$BRANCH' ready."
 echo "WORKTREE=$WT"

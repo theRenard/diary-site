@@ -1,43 +1,45 @@
-# Formato del diario
+# Diary format
 
-Ogni repository ha un ramo orfano `diary` con questa struttura:
+Every repository has an orphan `diary` branch with this structure:
 
 ```
 diary/
-  index.md              descrizione del progetto (facoltativo ma consigliato)
+  index.md              project description (optional but recommended)
   entries/
-    2019-03-prima-versione.md
-    2019-07-riscrittura-del-parser.md
-  assets/               immagini usate dai capitoli
-  .state.json           stato del generatore (non viene pubblicato)
+    2019-03-first-version.md
+    2019-07-parser-rewrite.md
+  assets/               images used by the chapters
+  .state.json           generator state (not published)
 ```
 
-Il sito legge solo `index.md`, `entries/*.md` e `assets/`. Tutto il resto, compresi i file che iniziano con un punto, viene ignorato.
+The site reads only `index.md`, `entries/*.md` and `assets/`. Everything else, including files that start with a dot, is ignored.
+
+All text (titles, summaries, chapter bodies, `index.md`) is written in English.
 
 ## `diary/index.md`
 
 ```markdown
 ---
-title: "Nome leggibile del progetto"
-summary: "Una o due righe su cosa fa il progetto."
-status: "attivo"          # attivo | in pausa | finito
-started: 2014-05-12       # data del primo commit, se nota
+title: "Readable name of the project"
+summary: "One or two lines about what the project does."
+status: "active"          # active | paused | finished
+started: 2014-05-12       # date of the first commit, if known
 stack: ["Python", "SQLite"]
 ---
 
-Testo libero opzionale: la storia del progetto in poche righe.
+Optional free text: the story of the project in a few lines.
 ```
 
-## `diary/entries/AAAA-MM-<slug>.md`
+## `diary/entries/YYYY-MM-<slug>.md`
 
-Il nome file inizia con anno e mese del capitolo, poi un titolo breve in minuscolo con trattini.
+The file name starts with the chapter's year and month, then a short lowercase title with hyphens.
 
 ```markdown
 ---
-title: "Prima versione del parser"
-date: 2019-03-21                 # data dell'ultimo commit del capitolo
-summary: "Una frase che riassume il capitolo, per le anteprime."
-tags: ["progetto"]               # progetto | studio | nota, più eventuali tag liberi
+title: "First version of the parser"
+date: 2019-03-21                 # date of the chapter's last commit
+summary: "One sentence that sums up the chapter, for previews."
+tags: ["project"]                # project | study | note, plus any free tags
 status: "draft"                  # draft | published
 period:
   from: 2019-02-02
@@ -46,23 +48,23 @@ commits:
   from: "a1b2c3d"
   to: "e4f5a6b"
   count: 23
-reconstructed: false             # true se una parte è dedotta dai diff
-generated: true                  # true finché il testo è quello scritto dall'IA
-cover: "assets/parser.png"       # facoltativo
+reconstructed: false             # true if part of it is inferred from the diffs
+generated: true                  # true as long as the text is the one written by the AI
+cover: "assets/parser.png"       # optional
 ---
 
-Testo del capitolo in markdown.
+Chapter text in markdown.
 ```
 
-Campi obbligatori: `title`, `date`, `status`. Gli altri sono facoltativi ma consigliati.
+Required fields: `title`, `date`, `status`. The others are optional but recommended.
 
-## Corpo del capitolo
+## Chapter body
 
-- 200-600 parole. Prima persona, italiano, concreto.
-- Struttura libera, ma di solito: da dove si parte, cosa si è fatto, cosa è andato storto, cosa si è imparato.
-- Citare i commit con l'hash breve, per esempio `a1b2c3d`.
-- Immagini: `![didascalia](assets/nome.png)`. I percorsi relativi a `assets/` vengono riscritti dal sito. Si può scrivere anche `../assets/nome.png`.
-- Diagrammi: blocchi di codice Mermaid. Il sito li mostra come codice se non è attivo il rendering.
+- 200-600 words. First person, English, concrete.
+- Free structure, but usually: where it starts, what was done, what went wrong, what was learned.
+- Cite commits with the short hash, for example `a1b2c3d`.
+- Images: `![caption](assets/name.png)`. Paths relative to `assets/` are rewritten by the site. You can also write `../assets/name.png`.
+- Diagrams: Mermaid code blocks. The site shows them as code if rendering is not enabled.
 
 ## `.state.json`
 
@@ -72,15 +74,15 @@ Campi obbligatori: `title`, `date`, `status`. Gli altri sono facoltativi ma cons
   "lastCommit": "e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3",
   "generatedAt": "2026-12-13T21:00:00Z",
   "entries": {
-    "entries/2019-03-prima-versione.md": { "sha": "…sha256 del file generato…", "locked": false }
+    "entries/2019-03-first-version.md": { "sha": "…sha256 of the generated file…", "locked": false }
   }
 }
 ```
 
-- `lastCommit` è l'ultimo commit già coperto da un capitolo.
-- `sha` è l'hash del file appena generato. Se cambia, il file è stato modificato a mano e il generatore non lo tocca.
-- `locked: true` blocca il file anche se l'hash combacia.
+- `lastCommit` is the last commit already covered by a chapter.
+- `sha` is the hash of the file as just generated. If it changes, the file was edited by hand and the generator does not touch it.
+- `locked: true` locks the file even if the hash matches.
 
-## Regole di pubblicazione
+## Publishing rules
 
-Il sito pubblica solo i capitoli con `status: "published"`. Per vedere anche le bozze in anteprima locale si usa `node scripts/aggregate.mjs --include-drafts`.
+The site publishes only chapters with `status: "published"`. To see drafts too in a local preview, use `node scripts/aggregate.mjs --include-drafts`.

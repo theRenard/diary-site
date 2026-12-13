@@ -1,101 +1,107 @@
 # diary-site
 
-Il sito diario di Dan e il sistema che lo alimenta.
+`<caro_diario/>`: Dan's diary site, and the system that feeds it.
 
-L'idea: ogni repository GitHub ha un ramo orfano `diary` con capitoli in markdown che raccontano il progetto a partire dai suoi commit. Questo repo raccoglie quei diari da tutti i repository e li pubblica come sito.
+Live site: https://therenard.github.io/diary-site/ (repo `theRenard/diary-site`).
+
+The idea: every GitHub repository has an orphan `diary` branch with markdown chapters that tell the story of the project starting from its commits. This repo collects those diaries from all repositories and publishes them as a site.
 
 ```
-repo A ── ramo "diary" ─┐
-repo B ── ramo "diary" ─┼─▶  scripts/aggregate.mjs  ─▶  Astro  ─▶  GitHub Pages
-repo C ── ramo "diary" ─┘      (GitHub e/o locale)
+repo A ── "diary" branch ─┐
+repo B ── "diary" branch ─┼─▶  scripts/aggregate.mjs  ─▶  Astro  ─▶  GitHub Pages
+repo C ── "diary" branch ─┘      (GitHub and/or local)
    ▲
-   └── skill "diary-writer" (Claude Code) o AGENTS.md (Codex) scrivono i capitoli
+   └── "diary-writer" skill (Claude Code) or AGENTS.md (Codex) write the chapters
 ```
 
-## Cosa c'è dentro
+## What's inside
 
-- `skill/diary-writer/`: la skill per Claude Code. Legge i commit di un repo e scrive i capitoli sul ramo `diary`. Contiene gli script `init-diary.sh`, `collect-commits.mjs` e `check-diary.mjs`.
-- `skill/AGENTS.md`: le stesse istruzioni per Codex.
-- `skill/diary-writer/references/format.md`: il formato esatto dei file del diario.
-- `scripts/aggregate.mjs`: raccoglie i diari e genera i contenuti del sito. Funziona senza installare nulla (solo Node 20 o superiore).
-- `src/`, `public/`: il sito Astro, con il design approvato (tema scuro e chiaro, hero con la nuvola di punti).
-- `.github/workflows/deploy.yml`: ricostruisce e pubblica il sito ogni giorno e a ogni modifica.
+- `skill/diary-writer/`: the skill for Claude Code. It reads a repo's commits and writes the chapters on the `diary` branch. It contains the scripts `init-diary.sh`, `collect-commits.mjs` and `check-diary.mjs`.
+- `skill/AGENTS.md`: the same instructions for Codex.
+- `skill/diary-writer/references/format.md`: the exact format of the diary files.
+- `scripts/aggregate.mjs`: collects the diaries and generates the site content. It works without installing anything (just Node 20 or later).
+- `src/`, `public/`: the Astro site, with the approved design (dark and light theme, hero with the point cloud).
+- `.github/workflows/deploy.yml`: rebuilds and publishes the site every day and on every change.
 
-## 1. Installare la skill
+## 1. Install the skill
 
-Per Claude Code, copia la cartella della skill tra le tue skill personali:
+For Claude Code, copy the skill folder into your personal skills:
 
 ```bash
 mkdir -p ~/.claude/skills
 cp -r skill/diary-writer ~/.claude/skills/diary-writer
 ```
 
-Poi apri Claude Code dentro un repository e scrivi, per esempio: "Scrivi il diario di questo repo". Per un repo con molta storia puoi dire: "Parti dal 2014 e procedi un anno alla volta".
+Then open Claude Code inside a repository and write, for example: "Write the diary of this repo". For a repo with a long history you can say: "Start from 2014 and go one year at a time".
 
-Per Codex, copia il contenuto di `skill/AGENTS.md` nel file `AGENTS.md` del repo (o in `~/.codex/AGENTS.md`) e correggi il percorso degli script.
+For Codex, copy the contents of `skill/AGENTS.md` into the repo's `AGENTS.md` file (or into `~/.codex/AGENTS.md`) and fix the path to the scripts.
 
-## 2. Cosa succede su un repo
+## 2. What happens on a repo
 
-1. `init-diary.sh` crea il ramo orfano `diary` e un worktree accanto al repo (`../<repo>-diary`). Il ramo principale non viene toccato.
-2. `collect-commits.mjs` legge i commit non ancora coperti e li raggruppa in capitoli candidati.
-3. L'agente scrive `diary/entries/AAAA-MM-<slug>.md`, tutti con `status: draft`, e al primo giro anche `diary/index.md`.
-4. `check-diary.mjs` controlla campi obbligatori, immagini e possibili segreti.
-5. L'agente aggiorna `diary/.state.json` e fa un commit nel ramo `diary`. Non fa mai il push da solo.
+1. `init-diary.sh` creates the orphan `diary` branch and a worktree next to the repo (`../<repo>-diary`). The main branch is not touched.
+2. `collect-commits.mjs` reads the commits not yet covered and groups them into candidate chapters.
+3. The agent writes `diary/entries/YYYY-MM-<slug>.md`, all with `status: draft`, and on the first run also `diary/index.md`. Everything is written in English.
+4. `check-diary.mjs` checks required fields, images and possible secrets.
+5. The agent updates `diary/.state.json` and makes a commit on the `diary` branch. It never pushes on its own.
 
-Tu leggi i capitoli, correggi quello che non va, e cambi `status: "draft"` in `status: "published"` per quelli da pubblicare. Quando vuoi che il diario sia online:
+You read the chapters, fix what is wrong, and change `status: "draft"` to `status: "published"` for the ones to publish. When you want the diary online:
 
 ```bash
 git -C ../<repo>-diary push -u origin diary
 ```
 
-I capitoli che modifichi a mano non vengono più riscritti dall'agente: il file `.state.json` ricorda l'impronta di quello che ha scritto, e se il file è cambiato lo lascia stare.
+Chapters you edit by hand are no longer rewritten by the agent: the `.state.json` file remembers the fingerprint of what it wrote, and if the file has changed it leaves it alone.
 
-## 3. Costruire il sito in locale
+## 3. Build the site locally
 
-Servono Node 20 o superiore e npm.
+You need Node 20 or later and npm.
 
 ```bash
 npm install
 ```
 
-Poi modifica `diary.config.json`:
+Then edit `diary.config.json`:
 
-- `github.user`: il tuo utente GitHub.
-- `localRoots`: le cartelle dove tieni i cloni dei repo (per esempio `["~/code"]`). Con `source: "both"` i diari locali vincono su quelli online, così vedi subito anche i capitoli non ancora pubblicati con push.
-- `include` e `exclude`: per limitare o escludere repo.
-- `github.includePrivate`: `true` per includere anche i repo privati (serve un token, vedi sotto).
+- `github.user`: your GitHub user (already set to `theRenard`).
+- `localRoots`: the folders where you keep your repo clones (for example `["~/code"]`). With `source: "both"` local diaries win over online ones, so you immediately see chapters that have not been pushed yet.
+- `include` and `exclude`: to limit or exclude repos.
+- `github.includePrivate`: `true` to also include private repos (needs a token, see below).
 
-Raccogli i diari e avvia il sito:
+Collect the diaries and start the site:
 
 ```bash
-npm run aggregate           # solo capitoli published
-npm run aggregate:drafts    # anche le bozze, per l'anteprima
+npm run aggregate           # published chapters only
+npm run aggregate:drafts    # drafts too, for preview
 npm run dev
 ```
 
-Prima del primo `aggregate` il sito mostra un capitolo di esempio. Viene sostituito appena lo script trova diari veri. Se non ne trova, lascia tutto com'è.
+Before the first `aggregate` the site shows an example chapter (repo `example-repo`). It is replaced as soon as the script finds real diaries. If it finds none, it leaves everything as it is.
 
-Il token per GitHub viene letto da `DIARY_TOKEN`, `GITHUB_TOKEN` o `gh auth token`. Per soli repo pubblici basta anche senza token, ma con limiti di richieste più bassi.
+The GitHub token is read from `DIARY_TOKEN`, `GITHUB_TOKEN` or `gh auth token`. For public repos only it also works without a token, but with lower rate limits.
 
-## 4. Personalizzare il sito
+## 4. Customize the site
 
-Tutto il testo che non viene dai diari sta in `src/data/site.json`: nome, titolo dell'hero, bio, argomenti, sezione studio, link GitHub ed email. Le voci `[DA COMPILARE]` sono i segnaposto da riempire.
+All the text that does not come from the diaries lives in `src/data/site.json`: name, hero title, bio, topics, study section, GitHub link and email. The `[TO FILL IN]` entries are placeholders to fill in.
 
-Il design sta in `src/styles/global.css`, con i colori nelle variabili CSS in cima. L'effetto dell'hero (griglia luminosa e C64 a punti) è in `public/hero.js`.
+The design lives in `src/styles/global.css`, with the colors in the CSS variables at the top. The hero effect (glowing grid and dotted C64) is in `public/hero.js`.
 
-## 5. Pubblicare su GitHub Pages
+Site pages: `/projects/`, `/entries/` and `/archive/`.
 
-1. Crea il repository per il sito e fai push di questa cartella sul ramo `main`.
-2. In Settings → Pages, imposta la sorgente su "GitHub Actions".
+## 5. Publish on GitHub Pages
+
+1. Create the repository for the site and push this folder to the `main` branch.
+2. In Settings → Pages, set the source to "GitHub Actions".
 3. In Settings → Secrets and variables → Actions:
-   - secret `DIARY_TOKEN`: facoltativo, un token personale con lettura sui repository, serve per i repo privati;
-   - variabile `SITE_URL`: l'indirizzo finale, per esempio `https://tuonome.github.io`;
-   - variabile `SITE_BASE`: vuota se il repo si chiama `tuonome.github.io`, altrimenti `/nome-del-repo`.
-4. Lancia il workflow "Pubblica il sito". Poi gira da solo ogni giorno.
+   - secret `DIARY_TOKEN`: optional, a personal token with read access to repositories, needed for private repos;
+   - variable `SITE_URL`: the final address, here `https://therenard.github.io`;
+   - variable `SITE_BASE`: empty if the repo is named `username.github.io`, otherwise `/repo-name` (here `/diary-site`).
+4. Run the "Publish the site" workflow. After that it runs by itself every day.
 
-## Note e limiti
+The site is live at https://therenard.github.io/diary-site/.
 
-- I capitoli scritti dall'IA sono una ricostruzione dai commit. Quelli in cui una parte è dedotta hanno `reconstructed: true` e il sito li segnala con un'etichetta. Leggili prima di pubblicarli.
-- Il sistema non fa il push e non pubblica nulla da solo: decidi tu cosa esce, con `status: published` e con il push del ramo.
-- Il controllo dei segreti è semplice (chiavi e token noti, credenziali evidenti). Non sostituisce una tua lettura.
-- Il sito Astro non è stato costruito nell'ambiente in cui è stato scritto (nessun accesso al registro npm): al primo `npm install && npm run build` potresti dover correggere qualche dettaglio. Gli script `aggregate.mjs`, `init-diary.sh`, `collect-commits.mjs` e `check-diary.mjs` sono stati provati su un repository di prova.
+## Notes and limits
+
+- Chapters written by the AI are a reconstruction from the commits. Those where part is inferred have `reconstructed: true` and the site flags them with a label. Read them before publishing.
+- The system does not push and does not publish anything on its own: you decide what goes out, with `status: published` and with the push of the branch.
+- The secret check is simple (known keys and tokens, obvious credentials). It does not replace your own reading.
+- The Astro site has now been built and works (`npm install && npm run build`). The scripts `aggregate.mjs`, `init-diary.sh`, `collect-commits.mjs` and `check-diary.mjs` were tried on a test repository.

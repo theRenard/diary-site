@@ -1,83 +1,83 @@
 ---
 name: diary-writer
-description: Scrive o aggiorna il "diario" di un repository git, cioè capitoli in markdown che raccontano il percorso del progetto a partire dai suoi commit. Usala quando l'utente chiede di creare, aggiornare o rivedere il diario di un repo, di ricostruire la storia di un progetto dai commit, o di preparare un capitolo per il sito diario. I capitoli vanno su un ramo orfano separato (`diary`), mai sul ramo principale.
+description: Writes or updates the "diary" of a git repository, meaning markdown chapters that tell the story of the project starting from its commits. Use it when the user asks to create, update or review a repo's diary, to reconstruct a project's history from its commits, or to prepare a chapter for the diary site. Chapters go on a separate orphan branch (`diary`), never on the main branch. Everything is written in English.
 ---
 
 # diary-writer
 
-Trasforma la storia git di un repository in un diario leggibile. Il risultato vive su un ramo orfano `diary`, in una cartella `diary/`, così il codice del progetto non viene toccato. Un sito esterno (il repo `diary-site`) raccoglie poi i diari di tutti i repo.
+Turns a repository's git history into a readable diary. The result lives on an orphan `diary` branch, in a `diary/` folder, so the project's code is not touched. An external site (the `diary-site` repo) then collects the diaries of all repos.
 
-Il formato esatto dei file è in `references/format.md`. Leggilo prima di scrivere il primo capitolo.
+The exact file format is in `references/format.md`. Read it before writing the first chapter.
 
-## Regole che valgono sempre
+## Rules that always apply
 
-1. Non toccare mai il ramo principale. Tutto quello che scrivi va nel worktree del ramo `diary`.
-2. Non fare `git push` a meno che l'utente lo chieda esplicitamente in questa conversazione.
-3. Ogni capitolo nuovo nasce con `status: draft`. Solo l'utente lo porta a `published`.
-4. Non sovrascrivere un capitolo modificato a mano. Prima di riscrivere un file controlla l'hash in `.state.json` (vedi sotto): se il file è diverso da quello che avevi scritto, o ha `locked: true`, lascialo com'è.
-5. Non inventare. Se i messaggi dei commit sono vaghi ("fix", "wip") e il diff non chiarisce il perché di una scelta, scrivi che è una ricostruzione (`reconstructed: true`) e usa formule caute ("sembra che", "probabilmente"). Nessuna motivazione, data o risultato che non si ricavi dai commit o dai file.
-6. Non copiare nel diario segreti, chiavi, token, indirizzi email di terze persone, nomi di clienti o dati personali. Se un diff ne contiene, descrivi il fatto senza riportare il valore.
-7. Immagini: usa solo quelle che esistono già nel repo (screenshot, diagrammi) copiandole in `diary/assets/`. Non generare screenshot finti. Se serve schematizzare, usa un diagramma Mermaid nel markdown.
-8. Lingua: italiano, salvo che l'utente dica altro. Tono: diario personale, prima persona singolare, concreto, senza enfasi pubblicitaria.
+1. Never touch the main branch. Everything you write goes in the worktree of the `diary` branch.
+2. Do not `git push` unless the user explicitly asks in this conversation.
+3. Every new chapter is born with `status: draft`. Only the user moves it to `published`.
+4. Do not overwrite a hand-edited chapter. Before rewriting a file, check the hash in `.state.json` (see below): if the file differs from what you wrote, or has `locked: true`, leave it as it is.
+5. Do not invent. If the commit messages are vague ("fix", "wip") and the diff does not explain why a choice was made, say it is a reconstruction (`reconstructed: true`) and use cautious wording ("it seems that", "probably"). No motivation, date or result that cannot be derived from the commits or files.
+6. Do not copy secrets, keys, tokens, third parties' email addresses, client names or personal data into the diary. If a diff contains any, describe the fact without reproducing the value.
+7. Images: use only those that already exist in the repo (screenshots, diagrams), copying them into `diary/assets/`. Do not generate fake screenshots. If you need to sketch something, use a Mermaid diagram in the markdown.
+8. Language: write everything in English: chapter bodies, titles, summaries and `diary/index.md`, even if the commits or the repo are in Italian. Tone: personal diary, first person singular, concrete, no marketing hype.
 
-## Procedura
+## Procedure
 
-### 1. Preparazione
+### 1. Preparation
 
-- Verifica di essere dentro un repo git (`git rev-parse --show-toplevel`).
-- Esegui `bash <cartella-della-skill>/scripts/init-diary.sh`. Crea (o riusa) il ramo orfano `diary` e un worktree accanto al repo, in `../<nome-repo>-diary`. L'ultima riga stampata è `WORKTREE=<percorso>`. Lavora solo lì dentro.
-- Leggi `<worktree>/diary/.state.json` se esiste. Se non esiste siamo in modalità iniziale (nessun commit ancora coperto).
+- Check that you are inside a git repo (`git rev-parse --show-toplevel`).
+- Run `bash <skill-folder>/scripts/init-diary.sh`. It creates (or reuses) the orphan `diary` branch and a worktree next to the repo, in `../<repo-name>-diary`. The last line printed is `WORKTREE=<path>`. Work only in there.
+- Read `<worktree>/diary/.state.json` if it exists. If it does not, we are in initial mode (no commits covered yet).
 
-### 2. Raccolta dei commit
+### 2. Collecting the commits
 
-Esegui:
+Run:
 
 ```
-node <cartella-della-skill>/scripts/collect-commits.mjs --repo <percorso-del-repo> --since <lastCommit oppure niente>
+node <skill-folder>/scripts/collect-commits.mjs --repo <repo-path> --since <lastCommit or nothing>
 ```
 
-Lo script stampa un JSON con i commit non ancora coperti, già raggruppati in capitoli candidati (per pause nel tempo e per dimensione), le etichette dei tag, e un riepilogo degli autori.
+The script prints JSON with the commits not yet covered, already grouped into candidate chapters (by pauses in time and by size), the tag labels, and a summary of the authors.
 
-- Se ci sono più autori, chiedi all'utente quali commit sono suoi, salvo che sia ovvio. Il diario racconta il suo lavoro; gli altri contributi si citano in modo neutro.
-- Per repo molto grandi non scrivere tutto in una volta. Proponi all'utente di procedere per periodi (per esempio un anno alla volta) e fermati dopo ogni blocco.
-- Puoi unire o dividere i capitoli candidati se il racconto lo richiede, ma ogni commit deve finire in un solo capitolo.
+- If there are several authors, ask the user which commits are theirs, unless it is obvious. The diary tells their work; other contributions are mentioned neutrally.
+- For very large repos do not write everything at once. Propose to the user to go period by period (for example one year at a time) and stop after each block.
+- You may merge or split the candidate chapters if the story requires it, but every commit must end up in exactly one chapter.
 
-### 3. Capire cosa è successo
+### 3. Understanding what happened
 
-Per ogni capitolo leggi i messaggi dei commit e, dove serve, i diff (`git show <hash> --stat`, poi i file più significativi). Cerca:
+For each chapter read the commit messages and, where needed, the diffs (`git show <hash> --stat`, then the most significant files). Look for:
 
-- cosa si voleva ottenere e cosa è cambiato davvero;
-- i cambi di direzione (riscritture, abbandoni, migrazioni di libreria o linguaggio);
-- i problemi incontrati e come sono stati risolti, solo se emergono dai commit;
-- cosa ha funzionato e cosa no.
+- what was meant to be achieved and what actually changed;
+- changes of direction (rewrites, abandonments, library or language migrations);
+- the problems met and how they were solved, only if they emerge from the commits;
+- what worked and what did not.
 
-Se un punto resta oscuro e l'utente è presente, chiedigli una riga di contesto invece di indovinare. Una frase sua vale più di un paragrafo ricostruito.
+If something stays unclear and the user is present, ask them for one line of context instead of guessing. One sentence from them is worth more than a reconstructed paragraph.
 
-### 4. Scrivere i capitoli
+### 4. Writing the chapters
 
-Per ogni capitolo crea `diary/entries/AAAA-MM-<slug>.md` nel worktree, secondo `references/format.md`:
+For each chapter create `diary/entries/YYYY-MM-<slug>.md` in the worktree, following `references/format.md`:
 
-- il blocco iniziale con titolo, data, riassunto, tag, `status: draft`, intervallo di commit;
-- un testo di 200-600 parole: situazione di partenza, cosa si è fatto, cosa si è imparato, come si chiude il capitolo;
-- gli hash dei commit citati in forma breve (7 caratteri), così si può risalire al codice;
-- `reconstructed: true` quando una parte consistente è dedotta.
+- the opening block with title, date, summary, tags, `status: draft`, commit range;
+- a text of 200-600 words in English: starting point, what was done, what was learned, how the chapter ends;
+- the cited commit hashes in short form (7 characters), so the code can be traced;
+- `reconstructed: true` when a substantial part is inferred.
 
-Alla prima esecuzione crea anche `diary/index.md` con titolo, riassunto del progetto in due righe, stato (`attivo`, `in pausa` o `finito`) e stack, ricavati da README, file di configurazione e storia. Se esiste già, non cambiarlo se non richiesto.
+On the first run also create `diary/index.md` in English, with title, a two-line project summary, status (`active`, `paused` or `finished`) and stack, derived from the README, configuration files and history. If it already exists, do not change it unless asked.
 
-### 5. Controllo e salvataggio
+### 5. Checking and saving
 
-- Esegui `node <cartella-della-skill>/scripts/check-diary.mjs <worktree>/diary`. Risolvi errori e segnalazioni su segreti prima di salvare.
-- Aggiorna `diary/.state.json`: `lastCommit` con l'ultimo commit coperto, `generatedAt`, e per ogni capitolo scritto `entries["<file>"] = { "sha": "<sha256 del contenuto>", "locked": false }`. Calcola lo sha con `shasum -a 256` sul file finito.
-- Fai un commit nel worktree: `git -C <worktree> add -A && git -C <worktree> commit -m "diary: <riassunto breve>"`.
+- Run `node <skill-folder>/scripts/check-diary.mjs <worktree>/diary`. Fix errors and secret warnings before saving.
+- Update `diary/.state.json`: `lastCommit` with the last commit covered, `generatedAt`, and for each chapter written `entries["<file>"] = { "sha": "<sha256 of the content>", "locked": false }`. Compute the sha with `shasum -a 256` on the finished file.
+- Make a commit in the worktree: `git -C <worktree> add -A && git -C <worktree> commit -m "diary: <short summary>"`.
 
-### 6. Chiusura
+### 6. Wrapping up
 
-Dì all'utente, in poche righe: quanti capitoli hai scritto, quali periodi coprono, quali sono ricostruiti e cosa va controllato con più attenzione, e come pubblicare (portare i file a `status: published`, poi `git push origin diary` quando vuole). Non fare il push tu.
+Tell the user, in a few lines: how many chapters you wrote, which periods they cover, which ones are reconstructed and what needs the most careful checking, and how to publish (set the files to `status: published`, then `git push origin diary` when they want). Do not push yourself.
 
-## Aggiornamenti successivi
+## Later updates
 
-Se `.state.json` ha già un `lastCommit`, parti da lì. Non riscrivere i capitoli esistenti: aggiungine di nuovi. Se i nuovi commit continuano chiaramente l'ultimo capitolo ancora `draft` e non modificato a mano, puoi estenderlo; in ogni altro caso crea un capitolo nuovo.
+If `.state.json` already has a `lastCommit`, start from there. Do not rewrite existing chapters: add new ones. If the new commits clearly continue the last chapter that is still `draft` and not hand-edited, you may extend it; in every other case create a new chapter.
 
-## Se l'utente chiede una revisione
+## If the user asks for a revision
 
-Quando l'utente chiede di rivedere un capitolo (tono, errori, tagli), modifica solo quello. Dopo l'intervento mettilo `locked: true` in `.state.json` se l'utente dice che ora è definitivo.
+When the user asks to revise a chapter (tone, mistakes, cuts), edit only that one. After the change, set it to `locked: true` in `.state.json` if the user says it is now final.
