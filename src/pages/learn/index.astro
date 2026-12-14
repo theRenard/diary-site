@@ -1,7 +1,9 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
 import Strip from '../../components/Strip.astro';
+import site from '../../data/site.json';
 import { url, fmtDate } from '../../lib/diary';
 
 const posts = (await getCollection('learn', (p) => !p.data.draft)).sort(
@@ -10,15 +12,24 @@ const posts = (await getCollection('learn', (p) => !p.data.draft)).sort(
 ---
 
 <Layout title="Learn" description="Notes on learning new things with a coding agent.">
-  <div class="row">
-    <div class="col" style="padding:80px 32px 64px;display:flex;flex-direction:column;gap:20px">
-      <span class="mono" style="font-size:13px;color:var(--acc)">// how I learn things on purpose</span>
-      <h1 style="margin:0;font-size:56px;line-height:1.06;font-weight:600;letter-spacing:-0.035em">Learn</h1>
-      <p style="margin:0;max-width:640px;font-size:18px;line-height:1.7;color:var(--mut)">Not diaries of what I built, but recipes for learning something new with an AI next to me, without turning my brain off. Rust first.</p>
-      <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
-    </div>
-  </div>
+  <PageHero ascii="donut" caption="teach me, but make me do the work" label="LEARN.TXT" eyebrow="// how I learn things on purpose" title="Learn" lead="Not diaries of what I built, but recipes for learning something new with an AI next to me, without turning my brain off. Rust first." />
   <Strip />
+  <div class="row">
+    <div class="col sechead"><h2>Currently learning</h2><span>things I'm slowly getting through</span></div>
+  </div>
+  {site.study.map((st) => (
+    <div class="row">
+      <div class="col" style="display:flex;flex-wrap:wrap">
+        <div class="dt">{st.kind}</div>
+        <div class="bd"><h3>{st.title}</h3><p>{st.text}</p></div>
+        <div class="go"><span class="chipst">{st.status}</span></div>
+      </div>
+    </div>
+  ))}
+  <Strip />
+  <div class="row">
+    <div class="col sechead"><h2>Lessons</h2><span>how I learn it, with an AI next to me</span></div>
+  </div>
   {posts.length === 0 && (
     <div class="row"><div class="col" style="padding:48px 32px"><p class="mono" style="color:var(--mut)">Nothing here yet. Suspiciously tidy.</p></div></div>
   )}

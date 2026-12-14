@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
 import Strip from '../../components/Strip.astro';
 import { getProjects, url } from '../../lib/diary';
 
@@ -7,13 +8,7 @@ const projects = getProjects();
 ---
 
 <Layout title="Projects" description="The projects told in the diary.">
-  <div class="row">
-    <div class="col" style="padding:80px 32px 64px;display:flex;flex-direction:column;gap:20px">
-      <span class="mono" style="font-size:13px;color:var(--acc)">// repositories that got the diary treatment</span>
-      <h1 style="margin:0;font-size:56px;line-height:1.06;font-weight:600;letter-spacing:-0.035em">Projects</h1>
-      <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
-    </div>
-  </div>
+  <PageHero shape="mobius" info="BAYER 4x4 · 2 TONES" label="MOBIUS.DITHER" eyebrow="// repositories that got the diary treatment" title="Projects" lead="Every repo here has a story told after the fact, mistakes included." />
   <Strip />
   <div class="row">
     <div class="col" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:1px;background:var(--line)">

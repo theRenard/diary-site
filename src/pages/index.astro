@@ -89,18 +89,16 @@ const projects = getProjects().slice(0, 3);
 
   <Strip />
 
-  <div id="study" class="row">
-    <div class="col sechead"><h2>Study</h2><span>things I'm slowly learning</span></div>
+  <div id="learn" class="row">
+    <div class="col sechead"><h2>Learn</h2><span>what I'm studying, and how</span></div>
   </div>
-  {site.study.map((s) => (
-    <div class="row">
-      <div class="col" style="display:flex;flex-wrap:wrap">
-        <div class="dt">{s.kind}</div>
-        <div class="bd"><h3>{s.title}</h3><p>{s.text}</p></div>
-        <div class="go"><span class="chipst">{s.status}</span></div>
-      </div>
-    </div>
-  ))}
+  <div class="row">
+    <a class="col entry" href={url('learn/')}>
+      <div class="dt">{site.study.map((s) => s.title).join(' · ')}</div>
+      <div class="bd"><h3>Things I'm slowly learning</h3><p>What I'm studying right now, plus lessons on how I learn it with an AI next to me, without turning my brain off.</p></div>
+      <span class="go" aria-hidden="true">→</span>
+    </a>
+  </div>
 
   <Strip />
 

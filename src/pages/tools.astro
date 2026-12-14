@@ -1,18 +1,12 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
 import Strip from '../components/Strip.astro';
 import ToolCards from '../components/ToolCards.astro';
 ---
 
 <Layout title="Tools" description="Small tools, built with a coding agent.">
-  <div class="row">
-    <div class="col" style="padding:80px 32px 64px;display:flex;flex-direction:column;gap:20px">
-      <span class="mono" style="font-size:13px;color:var(--acc)">// no diary here, just the finished thing</span>
-      <h1 style="margin:0;font-size:56px;line-height:1.06;font-weight:600;letter-spacing:-0.035em">Tools</h1>
-      <p style="margin:0;max-width:640px;font-size:18px;line-height:1.7;color:var(--mut)">Small utilities I built with Claude doing most of the typing, some of them shamelessly vibe coded. There is no story to dig out of them, so they live here instead of in the diary.</p>
-      <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
-    </div>
-  </div>
+  <PageHero shape="knot" info="3600 PARTICLES" label="KNOT.PTS" eyebrow="// no diary here, just the finished thing" title="Tools" lead="Small utilities I built with Claude doing most of the typing, some of them shamelessly vibe coded. There is no story to dig out of them, so they live here instead of in the diary." />
   <Strip />
   <div class="row"><ToolCards /></div>
 </Layout>

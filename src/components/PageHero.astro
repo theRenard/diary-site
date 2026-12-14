@@ -1,0 +1,28 @@
+---
+import { url } from '../lib/diary';
+import AsciiArt from './AsciiArt.astro';
+import ShapeHero from './ShapeHero.astro';
+interface Props { eyebrow: string; title: string; lead?: string; model?: 'floppies' | 'tools' | 'book'; ascii?: 'donut'; shape?: 'mobius' | 'knot'; info?: string; caption?: string; label: string }
+const { eyebrow, title, lead, model, ascii, shape, info, caption = '', label } = Astro.props;
+const m = model === 'book' ? 'learn' : model;
+---
+
+<div class="row">
+  <section
+    class="col hero"
+    style="padding:96px 32px 88px;display:flex;flex-direction:column;gap:20px;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:64px 64px;background-position:-1px -1px"
+  >
+    <canvas id="hero-glow" aria-hidden="true"></canvas>
+    {ascii ? <AsciiArt kind={ascii} caption={caption} /> : shape ? <ShapeHero kind={shape} /> : <canvas id="hero-cloud" data-model={m} aria-hidden="true"></canvas>}
+    <div class="hud" style="top:36px;bottom:36px" aria-hidden="true">
+      <i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i>
+      <span class="t"><b>●</b> {ascii || shape ? "ART" : "OBJ"} // {label}</span>
+      <span class="u">{info ?? (ascii ? "60x26 · ASCII" : "SCAN 100% · LOW-POLY")}</span>
+    </div>
+    <span class="rise mono" style="animation-delay:.05s;font-size:13px;color:var(--acc)">{eyebrow}</span>
+    <h1 class="rise" style="animation-delay:.15s;margin:0;font-size:56px;line-height:1.06;font-weight:600;letter-spacing:-0.035em">{title}</h1>
+    {lead && <p class="rise" style="animation-delay:.3s;margin:0;max-width:440px;font-size:18px;line-height:1.7;color:var(--mut);text-wrap:pretty">{lead}</p>}
+    <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
+  </section>
+</div>
+<script is:inline src={url('hero.js')}></script>

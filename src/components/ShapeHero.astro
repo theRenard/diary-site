@@ -1,0 +1,97 @@
+---
+// Generic parametric shapes with different renderers, drawn client-side on a 2D canvas.
+// mobius: a Moebius strip, shaded and Bayer-dithered to two colours. knot: a trefoil knot made of particles.
+interface Props { kind: 'mobius' | 'knot' }
+const { kind } = Astro.props;
+---
+
+<div class="shapewrap" aria-hidden="true"><canvas id="shape" data-kind={kind}></canvas></div>
+
+<style>
+  .shapewrap { position: absolute; left: 52%; right: 32px; top: 36px; bottom: 36px; z-index: 1; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  #shape { height: 100%; max-width: 100%; aspect-ratio: 16 / 10; image-rendering: pixelated; }
+  @media (max-width: 820px) { .shapewrap { display: none; } }
+</style>
+
+<script is:inline>
+  document.addEventListener('DOMContentLoaded', function () {
+    var cv = document.getElementById('shape');
+    if (!cv) return;
+    var kind = cv.dataset.kind, ctx = cv.getContext('2d');
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var cols = { acc: [124, 183, 255], fg: [236, 238, 240], neon: [255, 90, 214] };
+    function hex(v) { var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(v.trim()); return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null; }
+    function readColors() {
+      var cs = getComputedStyle(document.documentElement);
+      cols.acc = hex(cs.getPropertyValue('--acc')) || cols.acc; cols.fg = hex(cs.getPropertyValue('--fg')) || cols.fg; cols.neon = hex(cs.getPropertyValue('--neon')) || cols.neon;
+    }
+    readColors();
+    new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    var BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+
+    function mobius() {
+      var W = 176, H = 110, NU = 420, NV = 34, S = 150, D = 5, SW = 0.62;
+      cv.width = W; cv.height = H;
+      var img = ctx.createImageData(W, H), zb = new Float32Array(W * H), lum = new Float32Array(W * H);
+      var LX = 0.3, LY = 0.55, LZ = -0.78;
+      return function (t) {
+        var yaw = t * 0.0005, tilt = 0.45 + 0.15 * Math.sin(t * 0.0003), cy = Math.cos(yaw), sy = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt);
+        zb.fill(1e9); lum.fill(0);
+        for (var ui = 0; ui < NU; ui++) {
+          var u = (ui / NU) * 6.2832, c = Math.cos(u / 2), s = Math.sin(u / 2), cu = Math.cos(u), su = Math.sin(u);
+          for (var vi = 0; vi <= NV; vi++) {
+            var v = -1 + (2 * vi) / NV, R = 1 + SW * v * c;
+            var x = R * cu, y = R * su, z = SW * v * s;
+            var vx = SW * c * cu, vy = SW * c * su, vz = SW * s;
+            var ux = -R * su - SW * v * (s / 2) * cu, uy = R * cu - SW * v * (s / 2) * su, uz = SW * v * (c / 2);
+            var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+            var x1 = x * cy + z * sy, z1 = -x * sy + z * cy, nx1 = nx * cy + nz * sy, nz1 = -nx * sy + nz * cy;
+            var y2 = y * ct - z1 * st, z2 = y * st + z1 * ct, ny2 = ny * ct - nz1 * st, nz2 = ny * st + nz1 * ct;
+            var zc = z2 + D, px = Math.round(W / 2 + (S * x1) / zc), py = Math.round(H / 2 - (S * y2) / zc);
+            var l = 0.1 + 0.9 * Math.abs(nx1 * LX + ny2 * LY + nz2 * LZ);
+            for (var dy = 0; dy < 2; dy++) for (var dx = 0; dx < 2; dx++) {
+              var qx = px + dx, qy = py + dy; if (qx < 0 || qx >= W || qy < 0 || qy >= H) continue;
+              var o = qy * W + qx; if (zc < zb[o]) { zb[o] = zc; lum[o] = l; }
+            }
+          }
+        }
+        var d = img.data;
+        for (var y0 = 0; y0 < H; y0++) for (var x0 = 0; x0 < W; x0++) {
+          var i = y0 * W + x0, k = i * 4, l2 = lum[i];
+          if (l2 > 0 && l2 * 0.95 > (BAYER[(y0 & 3) * 4 + (x0 & 3)] + 0.5) / 16) { var col = l2 > 0.78 ? cols.fg : cols.acc; d[k] = col[0]; d[k + 1] = col[1]; d[k + 2] = col[2]; d[k + 3] = 255; } else d[k + 3] = 0;
+        }
+        ctx.putImageData(img, 0, 0);
+      };
+    }
+
+    function knot() {
+      var W = 400, H = 250, N = 3600, S = 330, D = 8.4;
+      cv.width = W; cv.height = H;
+      var seed = 7, rnd = function () { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+      var th = new Float32Array(N), jx = new Float32Array(N), jy = new Float32Array(N), jz = new Float32Array(N), tone = new Uint8Array(N);
+      for (var i = 0; i < N; i++) { th[i] = (i / N) * 6.2832; jx[i] = (rnd() + rnd() + rnd() - 1.5) * 0.26; jy[i] = (rnd() + rnd() + rnd() - 1.5) * 0.26; jz[i] = (rnd() + rnd() + rnd() - 1.5) * 0.26; tone[i] = rnd() < 0.1 ? 2 : 0; }
+      return function (t) {
+        var yaw = t * 0.0006, tilt = 0.5 + 0.2 * Math.sin(t * 0.0004), cy = Math.cos(yaw), sy = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt);
+        ctx.clearRect(0, 0, W, H);
+        for (var i = 0; i < N; i++) {
+          var a = th[i], r = Math.cos(3 * a) + 2, x = r * Math.cos(2 * a) + jx[i], y = r * Math.sin(2 * a) + jy[i], z = -Math.sin(3 * a) + jz[i];
+          var x1 = x * cy + z * sy, z1 = -x * sy + z * cy, y2 = y * ct - z1 * st, z2 = y * st + z1 * ct, zc = z2 + D;
+          var px = W / 2 + (S * x1) / zc * 1.0, py = H / 2 - (S * y2) / zc * 1.0;
+          var pulse = (Math.sin(a * 3 - t * 0.003) + 1) / 2, depth = Math.max(0, Math.min(1, 0.5 + z2 / 5)), inten = 0.25 + 0.55 * pulse * pulse + 0.35 * depth;
+          var col = tone[i] === 2 && pulse > 0.6 ? cols.neon : pulse > 0.82 ? cols.fg : cols.acc, size = 1 + depth * 1.4 + (pulse > 0.8 ? 0.6 : 0);
+          ctx.globalAlpha = Math.min(1, inten); ctx.fillStyle = 'rgb(' + col[0] + ',' + col[1] + ',' + col[2] + ')';
+          ctx.fillRect(px, py, size, size);
+        }
+        ctx.globalAlpha = 1;
+      };
+    }
+
+    var frame = kind === 'mobius' ? mobius() : knot();
+    frame(0);
+    if (reduce) return;
+    var last = 0, visible = true, raf = 0;
+    function tick(t) { raf = 0; if (!visible) return; if (t - last > 33) { last = t; frame(t); } raf = requestAnimationFrame(tick); }
+    new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible && !raf) raf = requestAnimationFrame(tick); }).observe(cv);
+    raf = requestAnimationFrame(tick);
+  });
+</script>
