@@ -35,7 +35,7 @@ const onlyRepo = opt('repo', null);
 const includeDrafts = flag('include-drafts');
 const dryRun = flag('dry-run');
 const branch = config.branch || 'diary';
-const base = (config.site?.base || process.env.SITE_BASE || '/').replace(/\/?$/, '/').replace(/^(?!\/)/, '/');
+const base = (process.env.SITE_BASE || config.site?.base || '/').replace(/\/?$/, '/').replace(/^(?!\/)/, '/');
 const publish = includeDrafts ? ['draft', 'published'] : config.publish || ['published'];
 
 const log = (...m) => console.log(...m);
