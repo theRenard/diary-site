@@ -1,8 +1,8 @@
-# diary-site
+# log
 
 `<renard/>`: Renard's diary site, and the system that feeds it.
 
-Live site: https://therenard.github.io/diary-site/ (repo `theRenard/diary-site`).
+Live site: https://therenard.github.io/log/ (repo `theRenard/log`).
 
 The idea: every GitHub repository has an orphan `diary` branch with markdown chapters that tell the story of the project starting from its commits. This repo collects those diaries from all repositories and publishes them as a site.
 
@@ -94,10 +94,10 @@ Site pages: `/projects/`, `/entries/` and `/archive/`.
 3. In Settings → Secrets and variables → Actions:
    - secret `DIARY_TOKEN`: optional, a personal token with read access to repositories, needed for private repos;
    - variable `SITE_URL`: the final address, here `https://therenard.github.io`;
-   - variable `SITE_BASE`: empty if the repo is named `username.github.io`, otherwise `/repo-name` (here `/diary-site`).
+   - variable `SITE_BASE`: empty if the repo is named `username.github.io`, otherwise `/repo-name` (here `/log`).
 4. Run the "Publish the site" workflow. After that it runs by itself every day.
 
-The site is live at https://therenard.github.io/diary-site/.
+The site is live at https://therenard.github.io/log/.
 
 ## Notes and limits
 
