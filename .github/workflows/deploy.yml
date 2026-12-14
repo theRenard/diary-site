@@ -30,6 +30,8 @@ jobs:
           # Secret "DIARY_TOKEN": a personal token with read access to repositories
           # (only needed for private repos; the automatic token is enough for public ones).
           DIARY_TOKEN: ${{ secrets.DIARY_TOKEN || secrets.GITHUB_TOKEN }}
+          # Asset paths inside the chapters need the same base as the build.
+          SITE_BASE: ${{ vars.SITE_BASE }}
         run: node scripts/aggregate.mjs --source github
       - name: Build the site
         env:
