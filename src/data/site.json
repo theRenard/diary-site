@@ -5,8 +5,8 @@
   "eyebrow": "// a work diary, in public, with no dignity left",
   "headline": "I build things, break them, and write it all down.",
   "lead": "Short notes on projects, detours and the occasional spectacular blunder. Written so future me remembers what past me was thinking. Spoiler: not much.",
-  "hudLabel": "OBJ // COMMODORE 64",
-  "hudInfo": "SCAN 100% · 5.5K PT",
+  "hudLabel": "OBJ // RENARD.OBJ",
+  "hudInfo": "SCAN 100% · LOW-POLY",
   "bio": "I'm Daniele, a web developer who keeps getting distracted by things with fewer pieces: a tiny fantasy console, old hardware, a dead talking rabbit. This is the diary of those distractions, written after the fact from what they left behind, so the mistakes are accurate and the excuses are mine.",
   "bioMore": "I learned game development by cloning a course in another engine, then kept going and built tools nobody asked for. Most of what's in here is paused, a few things got finished by accident, and none of it has a roadmap. Right now I'm poking at Rust, PICO-8 and old hardware, and I'm unlicensed in all three.",
   "topics": [
