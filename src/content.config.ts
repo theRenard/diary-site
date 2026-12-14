@@ -24,4 +24,18 @@ const diary = defineCollection({
   }),
 });
 
-export const collections = { diary };
+// Learn: hand-written posts about learning with a coding agent (not generated).
+const learn = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/learn' }),
+  schema: z.object({
+    title: z.string(),
+    date: z.coerce.date(),
+    summary: z.string(),
+    tags: z.array(z.string()).default([]),
+    repo: z.string().optional(),
+    repoUrl: z.string().optional(),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { diary, learn };
