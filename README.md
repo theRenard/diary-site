@@ -83,7 +83,7 @@ The GitHub token is read from `DIARY_TOKEN`, `GITHUB_TOKEN` or `gh auth token`. 
 
 ## 4. Customize the site
 
-Shared copy lives in `src/data/site.json`. The glowing grid and point-cloud fox use `public/hero.js`. The shared social preview is `public/share.jpg`.
+Shared copy lives in `src/data/site.json`. The homepage combines the WebGL grid in `public/hero.js` with the procedural terrain in `ShapeHero.astro`. The shared social preview is `public/share.jpg`.
 
 Projects live at `/projects/`. Tool listings use `src/data/tools.json` and guides under `src/pages/tools/`. Write Learn posts in `src/content/learn/`. Entries links to `/#entries-section` for the latest eight chapters and Learn posts. The complete chronology is at `/archive/`. RSS includes the latest 30 items.
 
@@ -120,7 +120,7 @@ The site is live at https://therenard.github.io/log/.
 
 ## Notes and limits
 
-- Chapters written by the AI are a reconstruction from the commits. Those where part is inferred have `reconstructed: true` and the site flags them with a label. Read them before publishing.
+- Chapters written by the AI are a reconstruction from the commits. Those where part is inferred have `reconstructed: true` in the source metadata only. Read them before publishing.
 - The system does not push and does not publish anything on its own: you decide what goes out, with `status: published` and with the push of the branch.
 - The secret check is simple (known keys and tokens, obvious credentials). It does not replace your own reading.
 - The Astro site has now been built and works (`npm install && npm run build`). The scripts `aggregate.mjs`, `init-diary.sh`, `collect-commits.mjs` and `check-diary.mjs` were tried on a test repository.

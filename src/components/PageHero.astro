@@ -12,11 +12,11 @@ const { eyebrow, title, lead, ascii, shape, info, caption = '', label } = Astro.
     style="padding:96px 32px 88px;display:flex;flex-direction:column;gap:20px;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:64px 64px;background-position:-1px -1px"
   >
     <canvas id="hero-glow" aria-hidden="true"></canvas>
-    {ascii ? <AsciiArt kind={ascii} caption={caption} /> : shape ? <ShapeHero kind={shape} /> : <canvas id="hero-cloud" aria-hidden="true"></canvas>}
+    {ascii ? <AsciiArt kind={ascii} caption={caption} /> : shape ? <ShapeHero kind={shape} /> : null}
     <div class="hud" style="top:36px;bottom:36px" aria-hidden="true">
       <i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i>
-      <span class="t"><b>●</b> {ascii || shape ? "ART" : "OBJ"} // {label}</span>
-      <span class="u">{info ?? (ascii ? "60x26 · ASCII" : "SCAN 100% · LOW-POLY")}</span>
+      <span class="t"><b>●</b> ART // {label}</span>
+      <span class="u">{info ?? (ascii ? "60x26 · ASCII" : "")}</span>
     </div>
     <span class="rise mono" style="animation-delay:0s;font-size:13px;color:var(--acc)">{eyebrow}</span>
     <h1 class="rise" style="animation-delay:.06s;margin:0;font-size:56px;line-height:1.06;font-weight:600;letter-spacing:-0.035em">{title}</h1>

@@ -16,7 +16,6 @@ const groups = groupByYear(await getWriting());
       </p>
       <p id="diary-notes" style="margin:0;max-width:680px;font-size:15px;line-height:1.7;color:var(--mut)">
         I use AI to draft project chapters from my Git history.
-        I mark a chapter “reconstructed after the fact” when I’ve inferred details from the code changes.
       </p>
       <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
     </div>
@@ -33,7 +32,6 @@ const groups = groupByYear(await getWriting());
             <div class="bd">
               <h3 style="font-size:20px">{e.data.title}</h3>
               <span class="tag">{e.collection === 'learn' ? 'learn' : 'chapter'}{e.data.repo && ` · ${e.data.repo}`}</span>
-              {e.collection === 'diary' && e.data.reconstructed && <span class="badge-r">reconstructed</span>}
             </div>
             <span class="go" aria-hidden="true">→</span>
           </a>

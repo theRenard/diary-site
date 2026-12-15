@@ -5,8 +5,8 @@
   "eyebrow": "// my lab notebook",
   "headline": "Mostly working, never quite finished.",
   "lead": "I keep notes on the games I make and the tools I build along the way. Six months from now, I’d like to remember where I left off.",
-  "hudLabel": "OBJ // RENARD.OBJ",
-  "hudInfo": "SCAN 100% · LOW-POLY",
+  "hudLabel": "ART // TERRAIN.GRID",
+  "hudInfo": "HEIGHT FIELD · 53 × 45",
   "bio": "I'm Daniele, a web developer with a soft spot for tiny games, old hardware and a talking rabbit that stopped talking.",
   "bioMore": "I got into game development by following a course in a different engine. On PICO-8 I keep taking detours to build things like a dungeon generator and an editor extension. Lately I've been learning Rust by writing a CHIP-8 emulator.",
   "topics": [

@@ -1,4 +1,5 @@
 ---
+import ShapeHero from '../components/ShapeHero.astro';
 import Layout from '../layouts/Layout.astro';
 import ProjectCover from '../components/ProjectCover.astro';
 import Strip from '../components/Strip.astro';
@@ -21,7 +22,7 @@ const projects = getProjects().slice(0, 3);
       style="padding:128px 32px 112px;display:flex;flex-direction:column;gap:32px;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:64px 64px;background-position:-1px -1px"
     >
       <canvas id="hero-glow" aria-hidden="true"></canvas>
-      <canvas id="hero-cloud" aria-hidden="true"></canvas>
+      <ShapeHero kind="terrain" />
       <div class="hud" aria-hidden="true">
         <i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i>
         <span class="t"><b>●</b> {site.hudLabel}</span>

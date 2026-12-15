@@ -48,7 +48,6 @@ const commitBase = d.repoUrl && /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/.test
             <a href={commitBase + to}>last commit ↗</a>
           </>
         ))}
-        {d.reconstructed && <span class="badge-r">reconstructed after the fact</span>}
       </div>
       <h1 style="margin:0;font-size:56px;line-height:1.06;font-weight:600;letter-spacing:-0.035em;max-width:820px;text-wrap:balance">{d.title}</h1>
       {d.summary && <p style="margin:0;font-size:21px;line-height:1.55;color:var(--mut);max-width:680px;text-wrap:pretty">{d.summary}</p>}

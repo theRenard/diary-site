@@ -1,0 +1,30 @@
+<style is:inline>
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+    ::view-transition-group(*) { animation-duration: 260ms; animation-timing-function: ease-out; }
+    :root:active-view-transition-type(forward) { --chapter-step: 32px; }
+    :root:active-view-transition-type(backward) { --chapter-step: -32px; }
+    ::view-transition-old(root) { animation: chapter-out 120ms ease-out both; }
+    ::view-transition-new(root) { animation: chapter-in 190ms ease-out 70ms both; }
+    @keyframes chapter-out {
+      to { opacity: 0; transform: translateX(calc(-1 * var(--chapter-step, 0px))); }
+    }
+    @keyframes chapter-in {
+      from { opacity: 0; transform: translateX(var(--chapter-step, 0px)); }
+    }
+  }
+</style>
+
+<script is:inline>
+  window.addEventListener('pagereveal', ({ viewTransition }) => {
+    if (!viewTransition) return;
+    const from = window.navigation?.activation?.from?.url;
+    if (!from || !viewTransition.types) return viewTransition.skipTransition();
+
+    const path = new URL(from).pathname;
+    const sibling = [...document.querySelectorAll('.siblings a[rel]')]
+      .find(link => link.pathname === path);
+    if (!sibling) return viewTransition.skipTransition();
+    viewTransition.types.add(sibling.rel === 'prev' ? 'forward' : 'backward');
+  });
+</script>

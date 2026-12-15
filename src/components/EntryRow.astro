@@ -16,7 +16,6 @@ const label = entry.collection === 'learn' ? 'learn' : 'chapter';
     <div class="bd">
       <span class="tag">
         {showRepo ? label : d.tags[0] ?? 'note'}{showRepo && d.repo ? ` · ${d.repo}` : ''}
-        {entry.collection === 'diary' && entry.data.reconstructed && <span class="badge-r" style="margin-left:10px">reconstructed</span>}
       </span>
       <h3>{d.title}</h3>
       {d.summary && <p>{d.summary}</p>}
