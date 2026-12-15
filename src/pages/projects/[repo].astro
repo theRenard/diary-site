@@ -5,14 +5,14 @@ import EyenoidPlayer from '../../components/EyenoidPlayer.astro';
 import { existsSync } from 'node:fs';
 import ProjectCover from '../../components/ProjectCover.astro';
 import EntryRow from '../../components/EntryRow.astro';
-import { getEntries, getProjects, url } from '../../lib/diary';
+import { getChapters, getProjects, url } from '../../lib/diary';
 
 export function getStaticPaths() {
   return getProjects().map((p) => ({ params: { repo: p.repo }, props: { project: p } }));
 }
 
 const { project } = Astro.props;
-const entries = (await getEntries()).filter((e) => e.data.repo === project.repo);
+const entries = (await getChapters()).get(project.repo) ?? [];
 
 const demos: Record<string, [string, string]> = {
   'Pen-Thermodynamics': ['thermodynamics-demo.html', 'Open the animated cover'],
@@ -61,6 +61,11 @@ const file = demo && `diary/${project.repo}/assets/${demo[0]}`;
   {project.repo === 'shmup' && <EyenoidPlayer />}
   <Strip />
   {entries.length === 0 && <div class="row"><div class="col empty">No chapters published yet.</div></div>}
+  {entries.length > 0 && (
+    <div class="row" id="chapters">
+      <div class="col sechead"><h2>Chapters</h2>{entries.length > 1 && <span>oldest first</span>}</div>
+    </div>
+  )}
   {entries.map((e) => <EntryRow entry={e} showRepo={false} />)}
 </Layout>
 

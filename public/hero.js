@@ -59,7 +59,9 @@ const v = view(MOD[i * 3], MOD[i * 3 + 1], MOD[i * 3 + 2]);
 POS[i * 3] = (v[0] - F[0]) * cam.zoom + F0[0]; POS[i * 3 + 1] = (v[1] - F[1]) * cam.zoom + F0[1]; POS[i * 3 + 2] = (v[2] - F[2]) * cam.zoom + F0[2];
 }
 const out = [];
-const T = (p) => [(p[0] + 0.55) * SC, (p[1] - 1.1) * SC + 0.5, p[2] * SC];
+// Apply the camera tilt before projection so the frame and shader share coordinates.
+const ct = Math.cos(0.22), st = Math.sin(0.22);
+const T = (p) => [(p[0] + 0.55) * SC, ((p[1] - 1.1) * ct - p[2] * st) * SC + 0.5, ((p[1] - 1.1) * st + p[2] * ct) * SC];
 const push = (p, k, r) => { const q = T(p); out.push(q[0], q[1], q[2], k + r * 0.999); };
 const g = (i) => [POS[i * 3], POS[i * 3 + 1], POS[i * 3 + 2]];
 for (let fi = 0; fi < FFm.length / 4; fi++) {
@@ -101,24 +103,19 @@ if (!gl) return;
 this._gl2 = gl;
 const vsSrc = [
 'attribute vec4 p;',
-'uniform float yaw;uniform float tilt;uniform float asp;uniform float t;uniform float dpr;',
+'uniform vec4 fit;uniform float t;uniform float dpr;',
 'uniform float off;uniform float gl;',
 'varying float vb;varying float vs;',
 'void main(){',
 ' float kind=floor(p.w);float r=p.w-kind;',
 ' vec3 q=p.xyz-vec3(0.,.5,0.);',
-' float cy=cos(yaw);float sy=sin(yaw);',
-' vec3 a=vec3(q.x*cy+q.z*sy,q.y,-q.x*sy+q.z*cy);',
-' float ct=cos(tilt);float st=sin(tilt);',
-' vec3 b=vec3(a.x,a.y*ct-a.z*st,a.y*st+a.z*ct);',
-' float vz=b.z-4.8;',
-' float w=-vz;',
-' float ny=1.55*b.y/w;',
+' float w=4.8-q.z;',
+' float ny=q.y/w;',
 ' float fr=floor(t*14.);',
 ' float band=floor(ny*16.)+fr;',
 ' float hh=fract(sin(band*91.7+fr*13.1)*43758.5);',
 ' float gx=gl*step(.8,hh)*(hh-.8)*.5*(hh>.9?-1.:1.);',
-' gl_Position=vec4(1.55*b.x/asp+(.46+off+gx)*w,1.55*b.y+.02*w,0.,w);',
+' gl_Position=vec4(q.x*fit.x+(fit.z+off+gx*.32)*w,q.y*fit.y+fit.w*w,0.,w);',
 ' float sw=-.1+1.2*fract(t*.16);',
 ' float d=(p.y-sw)*6.;',
 ' vs=exp(-d*d);',
@@ -164,7 +161,8 @@ const loc = gl.getAttribLocation(prog, 'p');
 gl.enableVertexAttribArray(loc);
 gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, 16, 0);
 const U = (n) => gl.getUniformLocation(prog, n);
-const uYaw = U('yaw'), uTilt = U('tilt'), uAsp = U('asp'), uT = U('t'), uD = U('dpr'), uOff = U('off'), uGl = U('gl'), uCa = U('ca'), uCh = U('ch'), uK = U('k');
+const compact = window.matchMedia('(max-width:820px)');
+const uFit = U('fit'), uT = U('t'), uD = U('dpr'), uOff = U('off'), uGl = U('gl'), uCa = U('ca'), uCh = U('ch'), uK = U('k');
 gl.enable(gl.BLEND);
 gl.clearColor(0, 0, 0, 0);
 const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -176,8 +174,8 @@ c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
 gl.viewport(0, 0, c.width, c.height);
 };
 size();
-const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-let yaw = 0.0, tilt = 0.22, ty = 0.0, tt = 0.22, inside = false, visible = true;
+const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let visible = true;
 const pass = (off, g, ca, ch, k) => {
 gl.uniform1f(uOff, off);
 gl.uniform1f(uGl, g);
@@ -187,13 +185,23 @@ gl.uniform1f(uK, k);
 gl.drawArrays(gl.POINTS, 0, count);
 };
 const draw = (t, glitch) => {
-if (!inside) { ty = 0.0; tt = 0.22; }
-yaw += (ty - yaw) * 0.06; tilt += (tt - tilt) * 0.06;
 pts = frame(t); gl.bufferData(gl.ARRAY_BUFFER, pts, gl.DYNAMIC_DRAW); count = pts.length / 4;
 gl.clear(gl.COLOR_BUFFER_BIT);
-gl.uniform1f(uYaw, yaw);
-gl.uniform1f(uTilt, tilt);
-gl.uniform1f(uAsp, w / h);
+// Fit the projected silhouette inside the HUD, allowing for the RGB split.
+let left = Infinity, right = -Infinity, bottom = Infinity, top = -Infinity;
+for (let i = 0; i < pts.length; i += 4) {
+const depth = 4.8 - pts[i + 2];
+const x = pts[i] / depth, y = (pts[i + 1] - 0.5) / depth;
+left = Math.min(left, x); right = Math.max(right, x);
+bottom = Math.min(bottom, y); top = Math.max(top, y);
+}
+const mobile = compact.matches;
+const width = mobile ? w : w * 0.48 - 32;
+const height = mobile ? h * 0.6 : h - 192;
+const scale = 0.85 * Math.min(width / (right - left), height / (top - bottom));
+const center = mobile ? 0 : 0.52 - 32 / w;
+gl.uniform4f(uFit, 2 * scale / w, 2 * scale / h,
+center - (left + right) * scale / w, -(top + bottom) * scale / h);
 gl.uniform1f(uT, t);
 gl.uniform1f(uD, dpr);
 const sp = 0.005 + 0.012 * glitch;
@@ -206,24 +214,28 @@ pass(0.0, glitch, [0.11, 0.36, 0.75], [0.0, 0.1, 0.45], 1.0);
 gl.blendFunc(gl.ONE, gl.ONE);
 pass(-sp, glitch, [0.0, 0.9, 1.0], [0.0, 0.9, 1.0], 0.5);
 pass(sp, glitch, [1.0, 0.2, 0.75], [1.0, 0.2, 0.75], 0.5);
-pass(0.0, glitch, [0.486, 0.718, 1.0], [1.0, 1.0, 1.0], 1.0);
+pass(0.0, glitch, [0.56, 0.78, 1.0], [1.0, 1.0, 1.0], 1.15);
 }
 };
 const t0 = performance.now();
 const loop = () => {
 this._raf2 = 0;
-if (!visible || document.hidden) return;
+if (!visible || document.hidden || motion.matches) return;
 const t = (performance.now() - t0) / 1000;
 const glitch = (t % 4.7 < 0.22 || t % 11.3 < 0.08) ? 1 : 0;
 draw(t, glitch);
 this._raf2 = requestAnimationFrame(loop);
 };
-const kick = () => { if (!this._raf2 && visible && !document.hidden) this._raf2 = requestAnimationFrame(loop); };
-this._ro2 = new ResizeObserver(() => { size(); if (reduce) draw(0, 0); else kick(); });
+const kick = () => {
+if (motion.matches) draw(0, 0);
+else if (!this._raf2 && visible && !document.hidden) this._raf2 = requestAnimationFrame(loop);
+};
+this._ro2 = new ResizeObserver(() => { size(); kick(); });
 this._ro2.observe(c);
-if (reduce) { draw(0, 0); return; }
 this._io2 = new IntersectionObserver((es) => { visible = es[0].isIntersecting; if (visible) kick(); });
 this._io2.observe(c);
+motion.addEventListener('change', kick);
+new MutationObserver(kick).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 document.addEventListener('visibilitychange', kick);
 kick();
 }
@@ -295,9 +307,10 @@ c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
 gl.viewport(0, 0, c.width, c.height);
 };
 size();
-const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let mx = w * 0.7, my = h * 0.4, tx = mx, ty = my, inside = false, visible = true;
 this._onMove = (e) => {
+if (!visible || motion.matches) return;
 const rect = c.getBoundingClientRect();
 const x = e.clientX - rect.left, y = e.clientY - rect.top;
 inside = x >= 0 && y >= 0 && x <= rect.width && y <= rect.height;
@@ -318,16 +331,20 @@ gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 const t0 = performance.now();
 const loop = () => {
 this._raf = 0;
-if (!visible || document.hidden) return;
+if (!visible || document.hidden || motion.matches) return;
 draw((performance.now() - t0) / 1000);
 this._raf = requestAnimationFrame(loop);
 };
-const kick = () => { if (!this._raf && visible && !document.hidden) this._raf = requestAnimationFrame(loop); };
-this._ro = new ResizeObserver(() => { size(); if (reduce) draw(0); else kick(); });
+const kick = () => {
+if (motion.matches) draw(0);
+else if (!this._raf && visible && !document.hidden) this._raf = requestAnimationFrame(loop);
+};
+this._ro = new ResizeObserver(() => { size(); kick(); });
 this._ro.observe(c);
-if (reduce) { draw(0); return; }
 this._io = new IntersectionObserver((es) => { visible = es[0].isIntersecting; if (visible) kick(); });
 this._io.observe(c);
+motion.addEventListener('change', kick);
+new MutationObserver(kick).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 document.addEventListener('visibilitychange', kick);
 kick();
 }
@@ -336,5 +353,5 @@ if (document.getElementById('hero-glow') || document.getElementById('hero-cloud'
 const hero = new Hero();
 hero.startGlow();
 hero.startCloud();
-window.addEventListener('pagehide', () => { hero.stopGlow(); hero.stopCloud(); });
+window.addEventListener('pagehide', (event) => { if (!event.persisted) { hero.stopGlow(); hero.stopCloud(); } });
 }

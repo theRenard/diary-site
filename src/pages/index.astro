@@ -5,10 +5,11 @@ import Strip from '../components/Strip.astro';
 import EntryRow from '../components/EntryRow.astro';
 import ToolCards from '../components/ToolCards.astro';
 import site from '../data/site.json';
-import { allTags, entryUrl, fmtDate, getEntries, getLearnPosts, getProjects, newestFirst, url } from '../lib/diary';
+import { allTags, entryUrl, fmtDate, getProjects, getWriting, url } from '../lib/diary';
 
-const [entries, lessons] = await Promise.all([getEntries(), getLearnPosts()]);
-const latest = [...entries, ...lessons].sort(newestFirst).slice(0, 8);
+const writing = await getWriting();
+const latest = writing.slice(0, 8);
+const lessons = writing.filter(e => e.collection === 'learn');
 const tags = ['all', ...allTags(latest)];
 const projects = getProjects().slice(0, 3);
 ---
@@ -16,7 +17,7 @@ const projects = getProjects().slice(0, 3);
 <Layout>
   <div class="row">
     <section
-      class="col hero"
+      class="col hero home-hero"
       style="padding:128px 32px 112px;display:flex;flex-direction:column;gap:32px;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:64px 64px;background-position:-1px -1px"
     >
       <canvas id="hero-glow" aria-hidden="true"></canvas>
@@ -26,10 +27,10 @@ const projects = getProjects().slice(0, 3);
         <span class="t"><b>●</b> {site.hudLabel}</span>
         <span class="u">{site.hudInfo}</span>
       </div>
-      <span class="rise mono" style="animation-delay:.05s;font-size:13px;color:var(--acc)">{site.eyebrow}</span>
-      <h1 class="rise" style="animation-delay:.15s;margin:0;font-size:64px;line-height:1.04;font-weight:600;letter-spacing:-0.035em;max-width:560px;text-wrap:balance">{site.headline}</h1>
-      <p class="rise" style="animation-delay:.3s;margin:0;font-size:19px;line-height:1.6;color:var(--mut);max-width:600px;text-wrap:pretty">{site.lead}</p>
-      <div class="rise" style="animation-delay:.42s;display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:12px">
+      <span class="rise mono" style="animation-delay:0s;font-size:13px;color:var(--acc)">{site.eyebrow}</span>
+      <h1 class="rise" style="animation-delay:.06s;margin:0;line-height:1.04;font-weight:600;letter-spacing:-0.035em;max-width:560px;text-wrap:balance">{site.headline}</h1>
+      <p class="rise" style="animation-delay:.12s;margin:0;font-size:19px;line-height:1.6;color:var(--mut);max-width:600px;text-wrap:pretty">{site.lead}</p>
+      <div class="rise" style="animation-delay:.18s;display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:12px">
         <a class="btn btn-p" href="#entries-section">Latest writing<span class="ar" aria-hidden="true">↓</span></a>
         <a class="btn btn-s btn2" href="#about">About me<span class="ar" aria-hidden="true" style="color:var(--acc)">→</span></a>
       </div>
@@ -70,7 +71,7 @@ const projects = getProjects().slice(0, 3);
   </div>
   <div class="row">
     <a class="col mono" href={url('archive/')} style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:28px 32px;font-size:14px">
-      <span>Project archive</span><span aria-hidden="true">→</span>
+      <span>Full archive by year</span><span aria-hidden="true">→</span>
       <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
     </a>
   </div>
@@ -81,7 +82,7 @@ const projects = getProjects().slice(0, 3);
     <div class="col sechead"><h2>Featured projects</h2><span>from the project diaries</span></div>
   </div>
   <div class="row">
-    <div class="col" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:1px;background:var(--line)">
+    <div class="col card-grid" style="--card-width:280px">
       {projects.length === 0 && <div class="cell"><p>No projects published yet.</p></div>}
       {projects.map((p) => (
         <a class="cell" href={url(`projects/${p.repo}/`)}>
@@ -92,7 +93,7 @@ const projects = getProjects().slice(0, 3);
           <ProjectCover repo={p.repo} />
           <h3>{p.title}</h3>
           <p>{p.summary}</p>
-          <span class="mono" style="font-size:13px;color:var(--acc)">{p.entries} chapters →</span>
+          <span class="mono" style="font-size:13px;color:var(--acc)">{p.entries} {p.entries === 1 ? 'chapter' : 'chapters'} →</span>
         </a>
       ))}
       <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>

@@ -1,0 +1,45 @@
+---
+import ToolGuide from '../../layouts/ToolGuide.astro';
+import tools from '../../data/tools.json';
+
+const tool = tools.find(t => t.slug === 'bulletml-ts')!;
+const playground = 'https://therenard.github.io/bulletml-ts/';
+const example = `import { readFileSync } from 'node:fs';
+import { parseBulletML, createRunner } from 'bulletml-ts';
+
+const xml = readFileSync(
+  'node_modules/bulletml-ts/examples/09-boss-rank.xml',
+  'utf8'
+);
+
+for (const rank of [0, 1]) {
+  let count = 0;
+  const runner = createRunner(parseBulletML(xml), {
+    rank,
+    onFire: () => count++
+  });
+  for (let frame = 0; frame < 60; frame++) runner.update();
+  console.log(rank, count);
+}`;
+---
+
+<ToolGuide
+  tool={tool}
+  intro="How much harder does a spiral get if you shorten the pause between shots? With BulletML you can change one line of XML and watch the result before you touch the game loop."
+  screenshot={{ width: 1280, height: 800, alt: "Enlarge the playground screenshot showing three pink spirals beside the BulletML source" }}
+>
+  <a slot="demo" class="btn btn-p" href={playground}>Open playground ↗</a>
+  <a slot="download" href="https://registry.npmjs.org/bulletml-ts/-/bulletml-ts-0.1.0.tgz">v0.1.0 (.tgz) ↓</a>
+  <h2>Try the same pattern at two speeds</h2>
+  <p>In the playground, pick <code>09-boss-rank</code>. Move <strong>Rank</strong> from 0 to 1. The dots move twice as fast, and the pause between bursts drops from 12 frames to 4.</p>
+  <p>Hit <strong>Pause</strong> and use <strong>Step</strong> to advance one frame at a time. Try changing <code>12-$rank*8</code> to <code>12</code>. Resume playback and move the slider again. Now only the speed changes with rank.</p>
+  <p>To take the pattern into a game, use <strong>Export Lua</strong> for PICO-8 or LÖVE. The TypeScript library runs in browsers and Node without runtime dependencies.</p>
+  <h2>Count the dots in Node</h2>
+  <p>In an empty directory with Node.js 18 or later and npm, install the version used here.</p>
+  <pre><code>npm install bulletml-ts@0.1.0</code></pre>
+  <p>Save this as <code>count.mjs</code> in the same directory. It reads the original example included in the package.</p>
+  <pre><code>{example}</code></pre>
+  <p>Run <code>node count.mjs</code>. Each burst adds three dots. Over 60 frames you get 15 at rank 0 and 45 at rank 1.</p>
+  <pre><code>{'0 15\n1 45'}</code></pre>
+  <p><a href={`https://github.com/${tool.repo}/blob/main/docs/GUIDE.md`}>Read the BulletML guide ↗</a></p>
+</ToolGuide>

@@ -1,0 +1,24 @@
+---
+import ToolGuide from '../../layouts/ToolGuide.astro';
+import tools from '../../data/tools.json';
+
+const tool = tools.find(t => t.slug === 'raycast-ai-agent')!;
+---
+
+<ToolGuide
+  tool={tool}
+  intro="What does that regular expression do? Select it in your editor and ask Claude or Codex from Raycast. The extension uses your existing login."
+  screenshot={{ width: 862, height: 587, alt: "Enlarge the list of AI Agent commands in Raycast, including Explain Selected Text and Run Prompt" }}
+>
+  <h2>Load the extension in Raycast</h2>
+  <p>On a Mac with Raycast, Git and Node.js 20 or later, sign in to Claude Code or Codex first. Then run these commands in Terminal.</p>
+  <pre><code>{`git clone https://github.com/${tool.repo}.git
+cd raycast-ai-agent
+npm install
+npm run dev`}</code></pre>
+  <p>This opens the extension in development mode. In Raycast’s extension preferences, set <strong>Agent</strong> to the one you signed in to. If Raycast can’t find Node, run <code>which node</code> in Terminal and add the containing directory to <strong>Extra PATH</strong>.</p>
+  <h2>Try a selection</h2>
+  <p>Paste <code>{'/^cart-(\\d+)\\.p8$/'}</code> into a text editor. Select just the expression, open Raycast and run <strong>Explain Selected Text</strong>. The command sends your selection to the agent, so keep private text out of it.</p>
+  <p>Look for the difference between <code>cart-12.p8</code> and <code>cart-final.p8</code>. The first matches and captures <code>12</code>. The second fails because the part after the hyphen has to be digits.</p>
+  <p>For a follow-up, open <strong>Ask AI Agent</strong> with the expression selected. Check that the selection is attached, then ask how to accept both filenames. Press <kbd>⌘S</kbd> to keep the reply in <strong>Saved Answers</strong>.</p>
+</ToolGuide>

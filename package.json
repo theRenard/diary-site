@@ -6,15 +6,16 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build --force",
     "preview": "astro preview",
     "aggregate": "node scripts/aggregate.mjs",
     "aggregate:drafts": "node scripts/aggregate.mjs --include-drafts",
     "aggregate:local": "node scripts/aggregate.mjs --source local",
     "aggregate:github": "node scripts/aggregate.mjs --source github",
-    "build:all": "node scripts/aggregate.mjs && astro build"
+    "build:all": "node scripts/aggregate.mjs && astro build --force"
   },
   "dependencies": {
-    "astro": "^5.0.0"
+    "astro": "^5.0.0",
+    "sharp": "^0.34.5"
   }
 }

@@ -18,9 +18,9 @@ const { eyebrow, title, lead, ascii, shape, info, caption = '', label } = Astro.
       <span class="t"><b>●</b> {ascii || shape ? "ART" : "OBJ"} // {label}</span>
       <span class="u">{info ?? (ascii ? "60x26 · ASCII" : "SCAN 100% · LOW-POLY")}</span>
     </div>
-    <span class="rise mono" style="animation-delay:.05s;font-size:13px;color:var(--acc)">{eyebrow}</span>
-    <h1 class="rise" style="animation-delay:.15s;margin:0;font-size:56px;line-height:1.06;font-weight:600;letter-spacing:-0.035em">{title}</h1>
-    {lead && <p class="rise" style="animation-delay:.3s;margin:0;max-width:440px;font-size:18px;line-height:1.7;color:var(--mut);text-wrap:pretty">{lead}</p>}
+    <span class="rise mono" style="animation-delay:0s;font-size:13px;color:var(--acc)">{eyebrow}</span>
+    <h1 class="rise" style="animation-delay:.06s;margin:0;font-size:56px;line-height:1.06;font-weight:600;letter-spacing:-0.035em">{title}</h1>
+    {lead && <p class="rise" style="animation-delay:.12s;margin:0;max-width:440px;font-size:18px;line-height:1.7;color:var(--mut);text-wrap:pretty">{lead}</p>}
     <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
   </section>
 </div>

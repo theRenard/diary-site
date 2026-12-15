@@ -16,7 +16,7 @@ const { kind, caption } = Astro.props;
   .ascii :global(.m) { color: var(--mut); }
   .ascii :global(.a) { color: var(--acc); }
   .ascii :global(.f) { color: var(--fg); }
-  .cap { margin-top: 6px; font: 500 11px 'Geist Mono', ui-monospace, monospace; color: var(--mut); letter-spacing: 0.04em; }
+  .cap { margin-top: 6px; font: 500 11px var(--font-detail); color: var(--mut); letter-spacing: 0.04em; }
   .cur { color: var(--acc); animation: cblink 1.1s steps(1) infinite; }
   @keyframes cblink { 50% { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .cur { animation: none; } }
@@ -28,7 +28,7 @@ const { kind, caption } = Astro.props;
     var pre = document.getElementById('donut');
     if (!pre) return;
     var W = 60, H = 26, RAMP = '.,-~:;=!*#$@';
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     function paintOut(out) {
       var html = '';
@@ -67,15 +67,23 @@ const { kind, caption } = Astro.props;
 
     var frame = donut();
     frame();
-    if (reduce) return;
+
     var last = 0, visible = true, raf = 0;
     function tick(t) {
       raf = 0;
-      if (!visible) return;
+      if (!visible || motion.matches || document.hidden) return;
       if (t - last > 40) { last = t; frame(); }
       raf = requestAnimationFrame(tick);
     }
-    new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible && !raf) raf = requestAnimationFrame(tick); }).observe(pre);
-    raf = requestAnimationFrame(tick);
+    function sync() {
+      if (motion.matches || !visible || document.hidden) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      } else if (!raf) raf = requestAnimationFrame(tick);
+    }
+    motion.addEventListener('change', sync);
+    document.addEventListener('visibilitychange', sync);
+    new IntersectionObserver(function (es) { visible = es[0].isIntersecting; sync(); }).observe(pre);
+    sync();
   });
 </script>

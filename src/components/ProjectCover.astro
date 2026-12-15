@@ -1,5 +1,5 @@
 ---
-import { existsSync } from 'node:fs';
+import { getCover } from '../lib/projectCovers';
 import { url } from '../lib/diary';
 
 type Effect = 'halftone' | 'blues';
@@ -11,35 +11,16 @@ interface Props {
 }
 
 const { repo, detail = false } = Astro.props;
-const covers: Record<string, [file: string, alt: string, kind?: 'photo']> = {
-  'PICO-8-Dungeon-Generator': ['dungeon-full-walled-maze.jpg', 'Generated dungeon with rectangular rooms and winding passages'],
-  'PICO-8-autotiles': ['crosswalk-blocks-between-rooms.png', 'PICO-8 tiles forming crossings between rooms'],
-  shmup: ['eyenoid-cart.png', 'Eyenoid’s eye boss and a trail of projectiles'],
-  Nuvola: ['nuvola-cloud-lamp-glowing.jpeg', 'Spiral details of the cloud lamp', 'photo'],
-  Rabbit: ['rabbit-pcb-bare-board.jpg', 'Rabbit circuit board with the Wemos module fitted', 'photo'],
-  'RcSwitch-to-homekit': ['wemos-in-a-tin-can.jpeg', 'Two wire antennas on a small aluminium tin', 'photo'],
-  'cocos-creator-laser-defender': ['laser-defender-preview.png', 'Laser Defender ships against a starfield'],
-  'cocos-creator-tiled-collider-creator': ['colliders-in-the-browser.png', 'Collision outlines around platforms and trees'],
-  'cocos-creator-2d-pathfind': ['pathfinding-preview.png', 'A dashed route across a pixel art city'],
-  // From the shoot-em-up article in theRenard/renard.land at de70862.
-  'renard.land': ['projects/renard-land-waypoints.png', 'Waypoints marking an enemy path in the Cocos Creator editor'],
-  // Street demo at therenard.github.io/playground/street/ with firefliesSize set to 180.
-  'vue-three-playground': ['projects/three-playground-street.png', 'Fireflies glowing under a street lamp beside a guardrail'],
-  'Pen-Thermodynamics': ['projects/thermodynamics.png', 'Overlapping circles on the animated Thermodynamics book cover'],
-  // Render of the four layers in assets/Tilemaps/Map.tmx at 5f62602.
-  '2D_Platformer': ['projects/platformer-map.png', 'Detail of the Tiled level map with trees and stepped platforms'],
-  // Original public/index.html demo at 1418e98.
-  'Yummi-loader': ['projects/yummi-loader.png', 'Yummi-loader heading on the original demo page'],
-  'Yummi-Cal': ['gummibear-lab-logo.png', 'Gummibear Lab bear logo'],
-  'node-red-led-control': ['led-matrix-icon.png', 'LED matrix icon from the Node-RED palette'],
-};
-const cover = covers[repo];
-const effect = Astro.props.effect ?? (cover?.[2] === 'photo' ? 'halftone' : 'blues');
+const cover = await getCover(repo);
+const effect = Astro.props.effect ?? (cover?.kind === 'photo' ? 'halftone' : 'blues');
 const filterId = `seven-blues-${repo}`;
-const file = cover && (cover[0].startsWith('projects/') ? cover[0] : `diary/${repo}/assets/${cover[0]}`);
+// Astro dev applies trailingSlash to dynamic endpoints. Pages serves the emitted file.
+const variantUrl = (name: string) => url(`covers/${name}.webp${import.meta.env.DEV ? '/' : ''}`);
+const sizes = detail ? '(max-width: 466px) calc(100vw - 66px), 400px'
+  : '(max-width: 602px) calc(100vw - 66px), (max-width: 904px) calc(50vw - 66px), 282px';
 ---
 
-{file && existsSync(`public/${file}`) && (
+{cover && (
   <div class:list={['cover', { detail }]} data-project={repo}>
     {effect === 'blues' && (
       <svg width="0" height="0" aria-hidden="true">
@@ -54,8 +35,12 @@ const file = cover && (cover[0].startsWith('projects/') ? cover[0] : `diary/${re
       </svg>
     )}
     <img
-      src={url(file)}
-      alt={cover[1]}
+      src={cover.variants.length ? variantUrl(cover.variants[0].name) : url(cover.source)}
+      srcset={cover.variants.length > 1 ? cover.variants.map(v => `${variantUrl(v.name)} ${v.width}w`).join(', ') : undefined}
+      sizes={cover.variants.length > 1 ? sizes : undefined}
+      width={cover.width}
+      height={cover.height}
+      alt={cover.alt}
       loading={detail ? 'eager' : 'lazy'}
       decoding="async"
       style={effect === 'blues' ? `filter:url(#${filterId})` : undefined}
@@ -70,8 +55,8 @@ const file = cover && (cover[0].startsWith('projects/') ? cover[0] : `diary/${re
   for (const canvas of document.querySelectorAll<HTMLCanvasElement>('.cover canvas')) {
     const image = canvas.parentElement!.querySelector('img')!;
     const draw = () => drawHalftone(image, canvas);
+    image.addEventListener('load', draw);
     if (image.complete && image.naturalWidth) draw();
-    else image.addEventListener('load', draw, { once: true });
   }
 </script>
 

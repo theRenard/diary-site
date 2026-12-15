@@ -27,6 +27,19 @@ export async function getEntries(): Promise<Entry[]> {
   return all.sort(newestFirst);
 }
 
+/** Reading order within each project. Keep the listing's ID order for ties. */
+export async function getChapters() {
+  const chapters = new Map<string, Entry[]>();
+  const entries = await getEntries();
+  entries.sort((a, b) => a.data.date.getTime() - b.data.date.getTime());
+  for (const entry of entries) {
+    const repo = entry.data.repo;
+    if (!chapters.has(repo)) chapters.set(repo, []);
+    chapters.get(repo)!.push(entry);
+  }
+  return chapters;
+}
+
 /** Projects, newest first (by start date). */
 export const getProjects = (): Project[] =>
   [...projectsData].sort((a, b) => (b.started ?? '').localeCompare(a.started ?? ''));
@@ -38,8 +51,13 @@ export const entryUrl = (e: Writing): string => url(`${e.collection === 'learn' 
 
 export const allTags = (entries: Writing[]): string[] => [...new Set(entries.flatMap((e) => e.data.tags))].sort();
 
-export function groupByYear(entries: Entry[]): [number, Entry[]][] {
-  const map = new Map<number, Entry[]>();
+export async function getWriting(): Promise<Writing[]> {
+  const [chapters, lessons] = await Promise.all([getEntries(), getLearnPosts()]);
+  return [...chapters, ...lessons].sort(newestFirst);
+}
+
+export function groupByYear(entries: Writing[]): [number, Writing[]][] {
+  const map = new Map<number, Writing[]>();
   for (const e of entries) {
     const y = e.data.date.getUTCFullYear();
     (map.get(y) ?? map.set(y, []).get(y)!).push(e);

@@ -1,6 +1,7 @@
 [
   {
     "slug": "raycast-ai-agent",
+    "guide": "setup and first use",
     "title": "AI Agent for Raycast",
     "summary": "A Raycast extension that chats with Claude, Codex or any ACP agent, using your existing login instead of an API key. It can attach the selected text, the clipboard or a browser tab.",
     "stack": [
@@ -13,8 +14,9 @@
   },
   {
     "slug": "zed-pico8",
+    "guide": "setup and snippets",
     "title": "PICO-8 for Zed",
-    "summary": "A Zed extension for PICO-8: syntax highlighting for .p8 carts, more than a hundred snippets, a language server and a task to run the cart.",
+    "summary": "Edit .p8 carts in Zed with syntax highlighting, snippets and inline diagnostics. Run the current cart with a Zed task.",
     "stack": [
       "Rust",
       "Python",
@@ -26,8 +28,9 @@
   },
   {
     "slug": "gamenative-check",
+    "guide": "setup and first check",
     "title": "Game Check",
-    "summary": "A browser extension (Safari, Chrome, Firefox) plus a Raycast command that shows on a game's store page how it runs on GameNative, based on the library you import from Steam or GOG.",
+    "summary": "Check GameNative performance reports from a game’s store page or Raycast. Optionally compare the title with your Steam and GOG libraries.",
     "stack": [
       "JavaScript",
       "Safari",
@@ -38,8 +41,9 @@
   },
   {
     "slug": "bulletml-ts",
+    "guide": "guide and demo",
     "title": "bulletml-ts",
-    "summary": "A TypeScript parser and runner for BulletML, the language that describes bullet-hell patterns, with no dependencies, a live playground and an export to PICO-8 Lua. Vibe coded, and proud of the benchmark.",
+    "summary": "Write a bullet pattern in XML, try it in the browser and run it in TypeScript or export it to Lua for PICO-8.",
     "stack": [
       "TypeScript",
       "BulletML",

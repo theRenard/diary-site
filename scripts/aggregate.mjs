@@ -143,7 +143,8 @@ async function readGithub() {
     const list = config.github.includePrivate && token
       ? await api(`/user/repos?affiliation=owner&per_page=100&page=${page}`)
       : await api(`/users/${user}/repos?type=owner&per_page=100&page=${page}`);
-    if (!list || !list.length) break;
+    if (!list) throw new Error('GitHub repository listing unavailable');
+    if (!list.length) break;
     repos.push(...list);
     if (list.length < 100) break;
   }
@@ -158,16 +159,18 @@ async function readGithub() {
       try {
         const tree = await api(`/repos/${r.full_name}/git/trees/${encodeURIComponent(branch)}?recursive=1`);
         if (!tree) continue;
+        if (tree.truncated) throw new Error('Incomplete GitHub tree');
         const paths = tree.tree.filter((t) => t.type === 'blob' && isDiaryPath(t.path)).map((t) => t.path);
         if (!paths.length) continue;
         const files = new Map();
         for (const p of paths) {
           const buf = await api(`/repos/${r.full_name}/contents/${p.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(branch)}`, true);
-          if (buf) files.set(p, buf);
+          if (!buf) throw new Error(`Missing diary file: ${p}`);
+          files.set(p, buf);
         }
         found.push({ name: r.name, url: r.html_url, source: 'github', description: r.description, language: r.language, stars: r.stargazers_count, pushedAt: r.pushed_at, files });
       } catch (e) {
-        warn(`${r.full_name}: ${e.message}`);
+        throw new Error(`${r.full_name}: ${e.message}`, { cause: e });
       }
     }
   };
@@ -242,6 +245,15 @@ function build(repo) {
     result.entries.push({ file, content: stringify(fm, rewriteAssets(body, repo.name)), date });
   }
 
+  // Keep assets referenced by selected chapters, including frontmatter covers.
+  const used = new Set();
+  for (const { content } of result.entries) {
+    for (const match of content.matchAll(/(?:\]\(|src=["']|^cover: ")([^"')?#\n]+)/gm)) {
+      used.add(match[1]);
+    }
+  }
+  result.assets = result.assets.filter(a => used.has(`${base}diary/${repo.name}/assets/${a.path}`));
+
   result.project = {
     repo: repo.name,
     title: index.title || repo.name,
@@ -282,6 +294,14 @@ async function main() {
   if (dryRun) {
     log('Dry run: no files written.');
     return;
+  }
+  if (source === 'github' && !onlyRepo) {
+    const snapshot = join(ROOT, 'src/data/projects.json');
+    const previous = existsSync(snapshot) ? JSON.parse(readFileSync(snapshot, 'utf8')) : [];
+    const missing = previous.filter(p => included(p.repo) && !byName.has(p.repo));
+    if (!total || missing.length) {
+      throw new Error(`Incomplete GitHub collection (${total} chapters). Missing: ${missing.map(p => p.repo).join(', ')}`);
+    }
   }
   if (!repos.length) {
     warn('no diaries found: leaving the existing content unchanged (including the example).');

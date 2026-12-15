@@ -1,0 +1,57 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+const sections = Astro.props.headings.filter(h => h.depth === 2);
+---
+
+<div class="prose article-body">
+  {sections.length >= 4 && (
+    <nav aria-label="On this page">
+      <span class="mono">On this page</span>
+      {sections.map(h => <a href={`#${h.slug}`}>{h.text}</a>)}
+    </nav>
+  )}
+  <slot />
+</div>
+
+<script>
+  for (const code of document.querySelectorAll('.article-body pre > code')) {
+    const pre = code.parentElement!;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'mono';
+    button.textContent = 'Copy code';
+    const status = document.createElement('span');
+    status.setAttribute('role', 'status');
+    const bar = document.createElement('div');
+    bar.className = 'code-actions mono';
+    bar.append(status, button);
+    pre.before(bar);
+
+    let timer: number;
+    button.addEventListener('click', async () => {
+      window.clearTimeout(timer);
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? '');
+        status.textContent = 'Copied';
+      } catch {
+        status.textContent = 'Copy failed. Select the code manually.';
+      }
+      timer = window.setTimeout(() => { status.textContent = ''; }, 4000);
+    });
+  }
+</script>
+
+<style>
+  nav { display: grid; gap: 8px; padding-bottom: 24px; border-bottom: 1px solid var(--line); font-size: 16px; }
+  nav span, .article-body :global(figcaption), .article-body :global(.code-actions) { color: var(--mut); font-size: 13px; }
+  .article-body :global(h2) { scroll-margin-top: 24px; }
+  .article-body :global(figure) { margin: 0 0 24px; }
+  .article-body :global(figure img) { display: block; box-sizing: border-box; }
+  .article-body :global(figcaption) { margin-top: 8px; font-family: 'Geist Mono', monospace; }
+  .article-body :global(.code-actions) { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin: 0; }
+  .article-body :global(.code-actions button) { font: inherit; color: var(--acc); padding: 0 8px; min-height: 44px; background: none; border: 0; cursor: pointer; white-space: nowrap; }
+</style>

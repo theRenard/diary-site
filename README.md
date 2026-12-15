@@ -54,7 +54,7 @@ Chapters you edit by hand are no longer rewritten by the agent: the `.state.json
 
 ## 3. Build the site locally
 
-You need Node 20 or later and npm.
+Use Node 22 and npm to match the deployment workflow.
 
 ```bash
 npm install
@@ -70,22 +70,41 @@ Then edit `diary.config.json`:
 Collect the diaries and start the site:
 
 ```bash
-npm run aggregate           # published chapters only
-npm run aggregate:drafts    # drafts too, for preview
+npm run aggregate:github    # published chapters from GitHub
+npm run aggregate:drafts    # optional alternative for local preview only
 npm run dev
 ```
 
-Before the first `aggregate` the site shows an example chapter (repo `example-repo`). It is replaced as soon as the script finds real diaries. If it finds none, it leaves everything as it is.
+A clean checkout needs aggregation before the first full build. Collection replaces the generated diary folders and rewrites tracked `src/data/projects.json`. Use `node scripts/aggregate.mjs --source local --dry-run` to inspect available repositories. Collect published chapters again after previewing drafts. Only assets linked from selected chapters or their covers are copied.
+
+For a Pages rehearsal run `SITE_BASE=/log npm run aggregate:github` then `SITE_URL=https://therenard.github.io SITE_BASE=/log npm run build`. Full GitHub collection stops before writing on failed requests, incomplete trees, an empty publication or missing previously listed repositories. Review deliberate removals in the project inventory or exclusion list. The build clears Astro’s content cache. Run `node --test scripts/aggregate.test.mjs` for the isolated collection checks.
 
 The GitHub token is read from `DIARY_TOKEN`, `GITHUB_TOKEN` or `gh auth token`. For public repos only it also works without a token, but with lower rate limits.
 
 ## 4. Customize the site
 
-All the text that does not come from the diaries lives in `src/data/site.json`: name, hero title, bio, topics, study section, GitHub link and email. The `[TO FILL IN]` entries are placeholders to fill in.
+Shared copy lives in `src/data/site.json`. The glowing grid and point-cloud fox use `public/hero.js`. The shared social preview is `public/share.jpg`.
 
-The design lives in `src/styles/global.css`, with the colors in the CSS variables at the top. The hero effect (glowing grid and dotted C64) is in `public/hero.js`.
+Projects live at `/projects/`. Tool listings use `src/data/tools.json` and guides under `src/pages/tools/`. Write Learn posts in `src/content/learn/`. Entries links to `/#entries-section` for the latest eight chapters and Learn posts. The complete chronology is at `/archive/`. RSS includes the latest 30 items.
 
-Site pages: `/projects/`, `/entries/` and `/archive/`.
+
+### Adding a project cover
+
+Add one entry to `covers` in `src/lib/projectCovers.ts`. Use the exact repository name. The same entry drives Featured projects, Projects and the project page.
+
+```ts
+'example-repo': ['screen.png', 'The editor showing a tile map'],
+'example-hardware': ['board.jpg', 'Controller board beside the display', 'photo'],
+'example-cart': ['cart.png', 'Title screen of the game', 'pixel'],
+```
+
+A plain filename points into the project's collected diary assets. Reference it in a published chapter or its cover field. For a site-only image put the file in `public/projects/` and use `projects/screen.png`. Missing files leave the card text intact.
+
+- Screenshots use the existing blue palette. Only `photo` selects halftone.
+- Astro generates WebP files at 480, 768 and 1200 px, capped at the original width. Sharp runs on the server. No variants need to be committed.
+- Use `pixel` for pixel art. Large PNGs get a single lossless WebP at native size. Small pixel artwork, other pixel formats, tiny icons and animated files keep their originals.
+- Check the 16:9 crop at phone and desktop widths. Only add a project-specific CSS rule in `ProjectCover.astro` if the subject needs repositioning.
+
 
 ## 5. Publish on GitHub Pages
 

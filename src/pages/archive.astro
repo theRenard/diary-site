@@ -1,36 +1,39 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Strip from '../components/Strip.astro';
-import { getEntries, groupByYear, entryUrl, fmtShort } from '../lib/diary';
+import { getWriting, groupByYear, entryUrl, fmtShort } from '../lib/diary';
 
-const groups = groupByYear(await getEntries());
+const groups = groupByYear(await getWriting());
 ---
 
-<Layout title="Archive" description="Project diary chapters, grouped by year.">
+<Layout title="Archive" description="All project chapters and Learn posts, newest first within each year.">
   <div class="row">
     <div class="col" style="padding:80px 32px 64px;display:flex;flex-direction:column;gap:20px">
-      <span class="mono" style="font-size:13px;color:var(--acc)">// project chapters by year</span>
+      <span class="eyebrow" style="font-size:13px;color:var(--acc)">// all writing by year</span>
       <h1 style="margin:0;font-size:56px;line-height:1.06;font-weight:600;letter-spacing:-0.035em">Archive</h1>
-      <p id="diary-notes" style="margin:0;max-width:680px;font-size:17px;line-height:1.7;color:var(--mut)">
-        I mark chapters drafted by AI from my Git history as “AI-generated text”.
-        “Reconstructed” means some details were inferred from the code changes.
+      <p style="margin:0;font-size:19px;line-height:1.55">
+        Every project chapter and Learn post, newest first.
+      </p>
+      <p id="diary-notes" style="margin:0;max-width:680px;font-size:15px;line-height:1.7;color:var(--mut)">
+        I use AI to draft project chapters from my Git history.
+        I mark a chapter “reconstructed after the fact” when I’ve inferred details from the code changes.
       </p>
       <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
     </div>
   </div>
   <Strip />
-  {groups.length === 0 && <div class="row"><div class="col empty">No chapters published yet.</div></div>}
+  {groups.length === 0 && <div class="row"><div class="col empty">No writing published yet.</div></div>}
   {groups.map(([year, list]) => (
     <>
-      <div class="row"><div class="col yr">{year}</div></div>
+      <div class="row"><h2 class="col yr">{year}</h2></div>
       {list.map((e) => (
         <div class="row">
           <a class="col entry" href={entryUrl(e)} style="align-items:center">
-            <time class="dt" style="padding:28px 32px" datetime={e.data.date.toISOString().slice(0, 10)}>{fmtShort(e.data.date)}</time>
-            <div class="bd" style="flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:6px 20px;padding:24px 32px">
+            <time class="dt" datetime={e.data.date.toISOString().slice(0, 10)}>{fmtShort(e.data.date)}</time>
+            <div class="bd">
               <h3 style="font-size:20px">{e.data.title}</h3>
-              <span class="tag">{e.data.tags[0] ?? 'note'} · {e.data.repo}</span>
-              {e.data.reconstructed && <span class="badge-r">reconstructed</span>}
+              <span class="tag">{e.collection === 'learn' ? 'learn' : 'chapter'}{e.data.repo && ` · ${e.data.repo}`}</span>
+              {e.collection === 'diary' && e.data.reconstructed && <span class="badge-r">reconstructed</span>}
             </div>
             <span class="go" aria-hidden="true">→</span>
           </a>
@@ -39,3 +42,15 @@ const groups = groupByYear(await getEntries());
     </>
   ))}
 </Layout>
+
+<style>
+  .yr { margin: 0; font-weight: 500; }
+  .dt { padding: 28px 32px; }
+  .bd { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 6px 20px; padding: 24px 32px; }
+  @media (max-width: 700px) {
+    .entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 24px 32px; overflow-wrap: anywhere; }
+    .dt { padding: 0; border: 0; }
+    .bd { grid-column: 1 / -1; padding: 0; }
+    .go { grid-area: 1 / 2; padding: 0; }
+  }
+</style>

@@ -1,20 +1,35 @@
 ---
-import tools from '../data/tools.json';
+import toolsData from '../data/tools.json';
 import { url } from '../lib/diary';
+
+interface Props { heading?: 'h2' | 'h3' }
+const { heading: Heading = 'h3' } = Astro.props;
+
+type Tool = (typeof toolsData)[number] & { image?: string; imageAlt?: string };
+const tools: Tool[] = toolsData;
+const sharedCredit = tools.length > 0 && tools.every(t => t.builtWith === tools[0].builtWith)
+  ? tools[0].builtWith
+  : null;
 ---
 
-<div class="col" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:1px;background:var(--line)">
-  {tools.map((t) => (
-    <a class="cell" href={`https://github.com/${t.repo}`}>
-      {t.image && <img src={url(t.image)} alt={t.imageAlt} loading="lazy" style="width:100%;height:auto;display:block;border:1px solid var(--line)" />}
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
-        <span class="chipst">built with {t.builtWith}</span>
-      </div>
-      <h3>{t.title}</h3>
-      <p>{t.summary}</p>
-      <div style="display:flex;flex-wrap:wrap;gap:6px">{t.stack.map((s) => <span class="chipst">{s}</span>)}</div>
-      <span class="mono" style="font-size:13px;color:var(--acc)">repository ↗</span>
-    </a>
-  ))}
+<div class="col">
+  <div class="tools card-grid" style="--card-width:360px">
+    {tools.map((t) => (
+      <a class="cell" href={t.guide ? url(`tools/${t.slug}/`) : `https://github.com/${t.repo}`}>
+        {t.image && <img src={url(t.image)} alt={t.imageAlt ?? ''} loading="lazy" style="width:100%;height:auto;display:block;border:1px solid var(--line)" />}
+        {!sharedCredit && t.builtWith && <span class="mono credit">Built with {t.builtWith}</span>}
+        <Heading>{t.title}</Heading>
+        <p>{t.summary}</p>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">{t.stack.map((s) => <span class="chipst">{s}</span>)}</div>
+        <span class="mono" style="margin-top:auto;font-size:13px;color:var(--acc)">{t.guide ? `${t.guide} →` : 'repository ↗'}</span>
+      </a>
+    ))}
+  </div>
+  {sharedCredit && <p class="mono credit">I built these tools with help from {sharedCredit}.</p>}
   <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
 </div>
+
+<style>
+  .credit { font-size: 13px; color: var(--mut); }
+  p.credit { margin: 0; padding: 20px 32px; border-top: 1px solid var(--line); }
+</style>

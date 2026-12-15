@@ -18,7 +18,7 @@ const { kind } = Astro.props;
     var cv = document.getElementById('shape');
     if (!cv) return;
     var kind = cv.dataset.kind, ctx = cv.getContext('2d');
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     var cols = { acc: [124, 183, 255], fg: [236, 238, 240], neon: [255, 90, 214] };
     function hex(v) { var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(v.trim()); return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null; }
     function readColors() {
@@ -26,7 +26,7 @@ const { kind } = Astro.props;
       cols.acc = hex(cs.getPropertyValue('--acc')) || cols.acc; cols.fg = hex(cs.getPropertyValue('--fg')) || cols.fg; cols.neon = hex(cs.getPropertyValue('--neon')) || cols.neon;
     }
     readColors();
-    new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    new MutationObserver(function () { readColors(); if (motion.matches) frame(0); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     var BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
     function mobius() {
@@ -88,10 +88,18 @@ const { kind } = Astro.props;
 
     var frame = kind === 'mobius' ? mobius() : knot();
     frame(0);
-    if (reduce) return;
+
     var last = 0, visible = true, raf = 0;
-    function tick(t) { raf = 0; if (!visible) return; if (t - last > 33) { last = t; frame(t); } raf = requestAnimationFrame(tick); }
-    new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible && !raf) raf = requestAnimationFrame(tick); }).observe(cv);
-    raf = requestAnimationFrame(tick);
+    function tick(t) { raf = 0; if (!visible || motion.matches || document.hidden) return; if (t - last > 33) { last = t; frame(t); } raf = requestAnimationFrame(tick); }
+    function sync() {
+      if (motion.matches || !visible || document.hidden) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      } else if (!raf) raf = requestAnimationFrame(tick);
+    }
+    motion.addEventListener('change', sync);
+    document.addEventListener('visibilitychange', sync);
+    new IntersectionObserver(function (es) { visible = es[0].isIntersecting; sync(); }).observe(cv);
+    sync();
   });
 </script>

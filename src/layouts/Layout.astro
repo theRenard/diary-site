@@ -6,9 +6,16 @@ import { url } from '../lib/diary';
 interface Props {
   title?: string;
   description?: string;
+  published?: Date;
 }
-const { title = site.title, description = site.description } = Astro.props;
-const full = title === site.title ? title : `${title} · ${site.title}`;
+const { title, published, description = site.description } = Astro.props;
+const section = Astro.url.pathname.slice(url().length).split('/')[0];
+const current = (name: string) => section === name
+  ? (Astro.url.pathname === url(name + '/') ? 'page' : 'location')
+  : undefined;
+const full = title ? `${title} · renard/log` : 'renard/log · Games, hardware and learning Rust';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const image = new URL(url('share.jpg'), Astro.site);
 ---
 
 <!doctype html>
@@ -20,13 +27,22 @@ const full = title === site.title ? title : `${title} · ${site.title}`;
     <meta name="description" content={description} />
     <meta property="og:title" content={full} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:site_name" content="renard/log" />
+    <meta property="og:type" content={published ? 'article' : 'website'} />
+    {published && <meta property="article:published_time" content={published.toISOString()} />}
+    <meta property="og:image" content={image.href} />
+    <meta property="og:image:alt" content="Mostly working, never quite finished. A wireframe fox on the renard/log grid." />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    {import.meta.env.PROD && <link rel="sitemap" href={url('sitemap.xml')} />}
     <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
     <link rel="alternate" type="application/rss+xml" title={site.title} href={url('rss.xml')} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
     <script is:inline>
@@ -37,6 +53,7 @@ const full = title === site.title ? title : `${title} · ${site.title}`;
     </script>
   </head>
   <body id="top">
+    <a class="skip mono" href="#main">Skip to content</a>
     <div class="row">
       <header
         class="col"
@@ -47,18 +64,18 @@ const full = title === site.title ? title : `${title} · ${site.title}`;
         </a>
         <nav class="mono" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;font-size:13px" aria-label="Main">
           <a class="navlink" href={url('#about')}>about</a>
-          <a class="navlink" href={url('projects/')}>projects</a>
-          <a class="navlink" href={url('tools/')}>tools</a>
-          <a class="navlink" href={url('learn/')}>learn</a>
-          <a class="navlink" href={url('#entries-section')}>entries</a>
-          <a class="navlink" href={url('archive/')}>archive</a>
-          <button type="button" class="tg" id="theme-toggle" aria-label="Switch between light and dark theme">theme</button>
+          <a class="navlink" href={url('projects/')} aria-current={current('projects')}>projects</a>
+          <a class="navlink" href={url('tools/')} aria-current={current('tools')}>tools</a>
+          <a class="navlink" href={url('learn/')} aria-current={current('learn')}>learn</a>
+          <a class="navlink" href={url('#entries-section')} aria-current={current('entries')}>entries</a>
+          <a class="navlink" href={url('archive/')} aria-current={current('archive')}>archive</a>
+          <button type="button" class="tg" id="theme-toggle" aria-live="polite" aria-atomic="true">theme</button>
         </nav>
         <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
       </header>
     </div>
 
-    <main>
+    <main id="main" tabindex="-1">
       <slot />
     </main>
 
@@ -82,6 +99,19 @@ const full = title === site.title ? title : `${title} · ${site.title}`;
 
     <script is:inline>
       (function () {
+        var fragments = document.querySelectorAll('header .navlink[href*="#"]');
+        function updateLocation() {
+          fragments.forEach(function (link) {
+            if (link.pathname === location.pathname && link.hash === location.hash) {
+              link.setAttribute('aria-current', 'location');
+            } else if (link.pathname === location.pathname) {
+              link.removeAttribute('aria-current');
+            }
+          });
+        }
+        updateLocation();
+        window.addEventListener('hashchange', updateLocation);
+        window.addEventListener('pageshow', updateLocation);
         var btn = document.getElementById('theme-toggle');
         if (!btn) return;
         var root = document.documentElement;

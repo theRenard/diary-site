@@ -1,0 +1,58 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Strip from '../components/Strip.astro';
+import type tools from '../data/tools.json';
+import { url } from '../lib/diary';
+
+interface Props {
+  tool: (typeof tools)[number];
+  intro: string;
+  screenshot?: { width: number; height: number; alt: string };
+}
+
+const { tool, intro, screenshot } = Astro.props;
+const image = url(`tools/${tool.slug}.png`);
+---
+
+<Layout title={tool.title} description={tool.summary}>
+  <div class="row">
+    <div class="col back"><a class="mono" href={url('tools/')}>← all tools</a></div>
+  </div>
+  <div class="row">
+    <div class="col overview">
+      <div>
+        <div class="meta">{tool.stack.map(tag => <span>{tag}</span>)}</div>
+        <h1>{tool.title}</h1>
+        <p>{intro}</p>
+        <div class="links mono">
+          <slot name="demo" />
+          <a href={`https://github.com/${tool.repo}`}>repository ↗</a>
+          <slot name="download" />
+        </div>
+      </div>
+      {screenshot ? (
+        <a href={image}>
+          <img src={image} {...screenshot} />
+        </a>
+      ) : <slot name="preview" />}
+    </div>
+  </div>
+  <Strip />
+  <div class="row">
+    <div class="col instructions">
+      <div class="prose"><slot /></div>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .back { padding: 20px 32px; }
+  .back a { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; color: var(--mut); }
+  .overview { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); align-items: center; gap: 32px; padding: 64px 32px; }
+  h1 { margin: 18px 0; font-size: clamp(36px, 6vw, 56px); font-weight: 600; letter-spacing: -.035em; }
+  .overview p { font-size: 19px; line-height: 1.6; color: var(--mut); }
+  .links { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; font-size: 13px; }
+  img { display: block; width: 100%; height: auto; border: 1px solid var(--line); box-sizing: border-box; }
+  .instructions { padding: 48px 32px; overflow-wrap: anywhere; }
+  .prose :global(h2:first-child) { margin-top: 0; }
+</style>

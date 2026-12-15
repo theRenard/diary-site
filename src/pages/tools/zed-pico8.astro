@@ -1,0 +1,54 @@
+---
+import ToolGuide from '../../layouts/ToolGuide.astro';
+import tools from '../../data/tools.json';
+
+const tool = tools.find(t => t.slug === 'zed-pico8')!;
+const repo = `https://github.com/${tool.repo}`;
+const snippets = [
+  ['pheader', 'pico-8 cartridge // http://www.pico-8.com\nversion 42\n__lua__'],
+  ['game', 'function _init()\n\nend\n\nfunction _update60()\n\nend\n\nfunction _draw()\n  cls()\nend'],
+  ['circfill', 'circfill(x,y,r,col)'],
+];
+---
+
+<ToolGuide
+  tool={tool}
+  intro="PICO-8 speaks a slightly different dialect of Lua. This extension teaches Zed what to do with +=, #include and the sections of a .p8 cart. Here’s how to go from an empty file to a pink dot on screen."
+>
+  <a slot="download" href="https://github.com/japhib/pico8-ls/releases">language server releases ↗</a>
+  <div slot="preview" class="snippets mono">
+    <div class="label">// expand a snippet</div>
+    {snippets.map(([prefix, body]) => (
+      <details open={prefix === 'game'}>
+        <summary>{prefix}</summary>
+        <pre><code>{body}</code></pre>
+      </details>
+    ))}
+  </div>
+
+  <h2>Install the extension</h2>
+  <p>You’ll need Zed, Git and Rust installed through <a href="https://rustup.rs/">rustup</a>. To run the cart you’ll also need a copy of <a href="https://www.lexaloffle.com/pico-8.php">PICO-8</a>.</p>
+  <pre><code>{`git clone ${repo}.git`}</code></pre>
+  <p>In Zed’s command palette, run <strong>zed: install dev extension</strong> and select the cloned <code>zed-pico8</code> folder. Open a separate folder for your cart and create <code>dot.p8</code>. The extension downloads the language server automatically.</p>
+
+  <h2>Draw one dot</h2>
+  <p>Type <code>pheader</code> and choose the snippet from the completion menu. On the line after <code>__lua__</code>, expand <code>game</code>. That gives you a 60 fps loop. Leave the first two functions empty for now.</p>
+  <p>Below <code>cls()</code>, expand <code>circfill</code> and fill in the coordinates, radius and colour. Your draw function should look like this.</p>
+  <pre><code>{`function _draw()
+  cls()
+  circfill(64,64,8,14)
+end`}</code></pre>
+  <p>Hover over <code>circfill</code> to see its signature. For a quick check of the diagnostics, replace the radius with <code>radius</code>. You should get an undefined variable warning. Put the 8 back and save.</p>
+
+  <h2>Run the cart</h2>
+  <p>Copy <a href={`${repo}/blob/main/examples/tasks.json`}>examples/tasks.json</a> into your cart folder as <code>.zed/tasks.json</code>. If that file exists, merge the tasks into its array. If <code>pico8</code> isn’t on your PATH, set <code>PICO8</code> to the executable path in Zed’s environment.</p>
+  <p>With <code>dot.p8</code> active, run <strong>task: spawn</strong> and choose <strong>PICO-8: run cart</strong>. You should see a pink circle on black. Change 14 to 12, save and run it again for a blue one.</p>
+</ToolGuide>
+
+<style>
+  .snippets { border: 1px solid var(--line); min-width: 0; font-size: 14px; }
+  .label { padding: 14px 18px; color: var(--mut); }
+  details { border-top: 1px solid var(--line); }
+  summary { padding: 14px 18px; cursor: pointer; color: var(--acc); }
+  pre { margin: 0; padding: 0 18px 16px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
