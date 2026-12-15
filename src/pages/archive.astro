@@ -14,9 +14,20 @@ const groups = groupByYear(await getWriting());
       <p style="margin:0;font-size:19px;line-height:1.55">
         Every project chapter and Learn post, newest first.
       </p>
-      <p id="diary-notes" style="margin:0;max-width:680px;font-size:15px;line-height:1.7;color:var(--mut)">
-        I use AI to draft project chapters from my Git history.
-      </p>
+      <div id="diary-notes" style="display:grid;gap:12px;max-width:680px;font-size:15px;line-height:1.7;color:var(--mut)">
+        <p style="margin:0">
+          For the project diaries, a script groups related commits into chapters.
+          I use AI to turn the commit messages and code changes into a first-person draft.
+          I keep the drafts on a separate <code>diary</code> branch.
+          I’m the editor and decide what to publish. The diaries are a work in progress,
+          and I’m still revising earlier chapters.
+        </p>
+        <p style="margin:0">
+          Sometimes I’m looking back years later. Git shows me what changed and when,
+          but I can’t always remember why. You can follow the links at the top of each
+          chapter to see the original commits.
+        </p>
+      </div>
       <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
     </div>
   </div>

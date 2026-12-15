@@ -1,7 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Strip from '../../components/Strip.astro';
-import EyenoidPlayer from '../../components/EyenoidPlayer.astro';
+import ProjectDemo from '../../components/ProjectDemo.astro';
 import { existsSync } from 'node:fs';
 import ProjectCover from '../../components/ProjectCover.astro';
 import EntryRow from '../../components/EntryRow.astro';
@@ -47,7 +47,9 @@ const file = demo && `diary/${project.repo}/assets/${demo[0]}`;
           {project.summary && <p style="margin:0;font-size:21px;line-height:1.55;color:var(--mut);max-width:680px;text-wrap:pretty">{project.summary}</p>}
           {project.intro && <p style="margin:0;font-size:17px;line-height:1.7;max-width:680px;white-space:pre-line">{project.intro}</p>}
           {file && existsSync(`public/${file}`) && (
-            <a class="mono demo" href={url(file)}>{demo[1]}{file.endsWith('.gif') && ' (GIF)'} ↗</a>
+            file.endsWith('.gif')
+              ? <ProjectDemo href={url(file)} label={demo[1]} />
+              : <a class="mono demo" href={url(file)}>{demo[1]} ↗</a>
           )}
           {project.repo === 'vue-three-playground' && (
             <a class="mono demo" href="https://therenard.github.io/playground/street/">Open the street scene ↗</a>
@@ -58,7 +60,15 @@ const file = demo && `diary/${project.repo}/assets/${demo[0]}`;
       <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
     </div>
   </div>
-  {project.repo === 'shmup' && <EyenoidPlayer />}
+  {project.repo === 'shmup' && (
+    <div class="row">
+      <section class="col game" aria-label="Play Eyenoid">
+        <!-- HTML export from theRenard/shmup at 669ef7ca9bc7fe2ebe27a8722ae87619e5bae04a. -->
+        <ProjectDemo href={url('play/eyenoid/index.html')} label="Play Eyenoid" game />
+        <span class="mono">July 2024 build</span>
+      </section>
+    </div>
+  )}
   <Strip />
   {entries.length === 0 && <div class="row"><div class="col empty">No chapters published yet.</div></div>}
   {entries.length > 0 && (
@@ -70,6 +80,7 @@ const file = demo && `diary/${project.repo}/assets/${demo[0]}`;
 </Layout>
 
 <style>
+  .game { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; padding: 32px; color: var(--mut); font-size: 13px; }
   .demo { font-size: 14px; align-self: start; }
   .overview { display: flex; align-items: center; gap: 32px; }
   .copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 24px; overflow-wrap: anywhere; }

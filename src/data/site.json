@@ -9,11 +9,6 @@
   "hudInfo": "HEIGHT FIELD · 53 × 45",
   "bio": "I'm Daniele, a web developer with a soft spot for tiny games, old hardware and a talking rabbit that stopped talking.",
   "bioMore": "I got into game development by following a course in a different engine. On PICO-8 I keep taking detours to build things like a dungeon generator and an editor extension. Lately I've been learning Rust by writing a CHIP-8 emulator.",
-  "topics": [
-    "Tiny games (PICO-8, Cocos Creator)",
-    "Hardware that talks MQTT",
-    "Developer tools"
-  ],
   "study": [
     {
       "kind": "LANGUAGE",

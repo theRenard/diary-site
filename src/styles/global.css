@@ -56,6 +56,7 @@ a{color:var(--acc);text-decoration:none}a:hover{color:var(--fg)}
   }
 }
 .tg{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;box-sizing:border-box;border:1px solid var(--bd2);border-radius:2px;background:transparent;color:var(--mut);font-family:var(--font-mono);font-size:13px;cursor:pointer}
+#theme-toggle{min-height:34px;padding:0 9px;font-size:12px}
 .tg:hover{color:var(--fg);border-color:var(--acc)}
 .tg:focus-visible,.chip:focus-visible,.btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .lab{flex:0 0 240px;box-sizing:border-box;border-right:1px solid var(--line);padding:48px 32px}

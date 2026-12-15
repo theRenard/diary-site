@@ -1,0 +1,73 @@
+---
+interface Props {
+  href: string;
+  label: string;
+  game?: boolean;
+}
+
+const { href, label, game = false } = Astro.props;
+---
+
+<div class="project-demo mono">
+  <a href={href} aria-haspopup="dialog" class:list={[game && 'btn btn-p']}>
+    {label}{!game && ' (GIF)'}
+  </a>
+  {game && <a href={href}>Open standalone ↗</a>}
+  <dialog aria-label={label}>
+    <div class="panel">
+      <div class="bar">
+        <a href={href} target="_blank" rel="noopener">{label}&nbsp;↗</a>
+        <form method="dialog"><button autofocus>Close ×</button></form>
+      </div>
+      {game && <p>Arrow keys to move · Z to start and fire · X for a cherry bomb · Esc or Tab to exit</p>}
+      <template>
+        {game
+          ? <iframe title="Eyenoid for PICO-8" sandbox="allow-scripts" src={href}></iframe>
+          : <img src={href} alt={label} />}
+      </template>
+      <div class="media"></div>
+    </div>
+  </dialog>
+</div>
+
+<style>
+  .project-demo, .bar { display:flex; align-items:center; flex-wrap:wrap; gap:16px 24px; font-size:14px; }
+  .bar { justify-content:space-between; flex-wrap:nowrap; gap:12px; }
+  .bar a { text-wrap:balance; }
+  .bar form { flex:none; }
+  dialog { padding:0; max-width:92vw; max-height:92dvh; background:var(--bg); color:var(--fg); border:1px solid var(--line); }
+  dialog::backdrop { background:rgb(0 0 0 / 75%); }
+  :global(html:has(.project-demo dialog[open])) { overflow:hidden; }
+  .panel { padding:16px; }
+  button { font:inherit; color:inherit; background:none; border:1px solid var(--line); padding:7px 10px; cursor:pointer; }
+  p { max-width:512px; line-height:1.6; color:var(--mut); }
+  .media { margin-top:16px; }
+  img, iframe { display:block; margin:auto; border:0; max-width:100%; }
+  img { max-height:70dvh; }
+  iframe { width:min(512px, 85vw, 65dvh); aspect-ratio:1; height:auto; }
+</style>
+
+<script>
+  for (const demo of document.querySelectorAll('.project-demo')) {
+    const link = demo.querySelector('a')!;
+    const dialog = demo.querySelector('dialog')!;
+    const template = demo.querySelector('template')!;
+    const media = demo.querySelector('.media')!;
+    link.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !dialog.showModal) return;
+      event.preventDefault();
+      media.replaceChildren(template.content.cloneNode(true));
+      dialog.showModal();
+      media.querySelector('iframe')?.focus();
+    });
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => media.replaceChildren());
+    window.addEventListener('message', (event) => {
+      if (event.data === 'eyenoid:exit' && event.source === media.querySelector('iframe')?.contentWindow) {
+        dialog.close();
+      }
+    });
+  }
+</script>

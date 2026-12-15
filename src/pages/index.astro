@@ -47,34 +47,9 @@ const projects = getProjects().slice(0, 3);
       <div style="flex:1 1 360px;min-width:0;box-sizing:border-box;padding:48px 32px 56px;display:flex;flex-direction:column;gap:20px">
         <p style="margin:0;font-size:22px;line-height:1.5;letter-spacing:-0.01em;text-wrap:pretty">{site.bio}</p>
         <p style="margin:0;font-size:16px;line-height:1.7;color:var(--mut);text-wrap:pretty">{site.bioMore}</p>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px">
-          {site.topics.map((t) => <span class="chipst">{t}</span>)}
-        </div>
       </div>
       <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
     </section>
-  </div>
-
-  <Strip />
-
-  <div id="entries-section" class="row">
-    <div class="col sechead" style="padding-bottom:28px"><h2>Latest writing</h2><span>project chapters and lessons</span></div>
-  </div>
-  <div class="row" hidden={tags.length === 1}>
-    <div class="col" style="padding:20px 32px;display:flex;flex-wrap:wrap;gap:8px" role="group" aria-label="Filter entries by tag" id="filters">
-      {tags.map((t) => <button type="button" class="chip" data-tag={t} aria-pressed={t === 'all' ? 'true' : 'false'}>{t}</button>)}
-      <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
-    </div>
-  </div>
-  <div id="entries">
-    {latest.length === 0 && <div class="row"><div class="col empty">No writing published yet.</div></div>}
-    {latest.map((e) => <EntryRow entry={e} />)}
-  </div>
-  <div class="row">
-    <a class="col mono" href={url('archive/')} style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:28px 32px;font-size:14px">
-      <span>Full archive by year</span><span aria-hidden="true">→</span>
-      <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
-    </a>
   </div>
 
   <Strip />
@@ -133,6 +108,28 @@ const projects = getProjects().slice(0, 3);
   <div class="row">
     <a class="col mono" href={url('learn/')} style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:28px 32px;font-size:14px">
       <span>All lessons and study notes</span><span aria-hidden="true">→</span>
+      <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
+    </a>
+  </div>
+
+  <Strip />
+
+  <div id="entries-section" class="row">
+    <div class="col sechead" style="padding-bottom:28px"><h2>Latest writing</h2><span>project chapters and lessons</span></div>
+  </div>
+  <div class="row" hidden={tags.length === 1}>
+    <div class="col" style="padding:20px 32px;display:flex;flex-wrap:wrap;gap:8px" role="group" aria-label="Filter entries by tag" id="filters">
+      {tags.map((t) => <button type="button" class="chip" data-tag={t} aria-pressed={t === 'all' ? 'true' : 'false'}>{t}</button>)}
+      <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
+    </div>
+  </div>
+  <div id="entries">
+    {latest.length === 0 && <div class="row"><div class="col empty">No writing published yet.</div></div>}
+    {latest.map((e) => <EntryRow entry={e} />)}
+  </div>
+  <div class="row">
+    <a class="col mono" href={url('archive/')} style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:28px 32px;font-size:14px">
+      <span>Full archive by year</span><span aria-hidden="true">→</span>
       <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
     </a>
   </div>
