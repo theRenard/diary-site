@@ -1,30 +1,30 @@
 {
   "name": "Renard",
   "title": "<renard/>",
-  "description": "Projects, half-finished ideas and things I should have done differently.",
-  "eyebrow": "// a work diary, in public, with no dignity left",
+  "description": "Daniele’s lab notebook on making small games, tinkering with hardware and learning Rust.",
+  "eyebrow": "// my lab notebook",
   "headline": "Mostly working, never quite finished.",
-  "lead": "Short notes on projects, detours and the occasional spectacular blunder. Written so future me remembers what past me was thinking. Spoiler: not much.",
+  "lead": "I keep notes on the games I make and the tools I build along the way. Six months from now, I’d like to remember where I left off.",
   "hudLabel": "OBJ // RENARD.OBJ",
   "hudInfo": "SCAN 100% · LOW-POLY",
-  "bio": "I'm Daniele, a web developer who keeps getting distracted by things with fewer pieces: a tiny fantasy console, old hardware, a dead talking rabbit. This is the diary of those distractions, written after the fact from what they left behind, so the mistakes are accurate and the excuses are mine.",
-  "bioMore": "I learned game development by cloning a course in another engine, then kept going and built tools nobody asked for. Most of what's in here is paused, a few things got finished by accident, and none of it has a roadmap. Right now I'm poking at Rust, PICO-8 and old hardware, and I'm unlicensed in all three.",
+  "bio": "I'm Daniele, a web developer with a soft spot for tiny games, old hardware and a talking rabbit that stopped talking.",
+  "bioMore": "I got into game development by following a course in a different engine. On PICO-8 I keep taking detours to build things like a dungeon generator and an editor extension. Lately I've been learning Rust by writing a CHIP-8 emulator.",
   "topics": [
     "Tiny games (PICO-8, Cocos Creator)",
     "Hardware that talks MQTT",
-    "Tools nobody asked for"
+    "Developer tools"
   ],
   "study": [
     {
       "kind": "LANGUAGE",
       "title": "Rust",
-      "text": "It has been on my to-learn list for a long time, and I finally have excuses: small command-line tools and editor extensions. So far I've understood that the compiler is right and I am not.",
+      "text": "I'm writing a CHIP-8 emulator in Rust. So far, a handful of registers and 4 KiB of memory have given me plenty to think about.",
       "status": "in progress"
     },
     {
       "kind": "CONSOLE",
       "title": "PICO-8",
-      "text": "A 128×128 screen, 8192 tokens and no room for bad ideas. I keep building the tools around it, autotiles, dungeon generators and an editor extension, more than the games themselves.",
+      "text": "A 128×128 screen and 8,192 tokens. I'm exploring how much of a level I can build from a few rules for placing tiles.",
       "status": "ongoing"
     },
     {

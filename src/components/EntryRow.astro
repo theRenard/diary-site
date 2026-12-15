@@ -1,12 +1,13 @@
 ---
-import { entryUrl, fmtDate, type Entry } from '../lib/diary';
+import { entryUrl, fmtDate, type Writing } from '../lib/diary';
 
 interface Props {
-  entry: Entry;
+  entry: Writing;
   showRepo?: boolean;
 }
 const { entry, showRepo = true } = Astro.props;
 const d = entry.data;
+const label = entry.collection === 'learn' ? 'learn' : 'chapter';
 ---
 
 <div class="row rowanim" data-tags={d.tags.join(' ')}>
@@ -14,8 +15,8 @@ const d = entry.data;
     <time class="dt" datetime={d.date.toISOString().slice(0, 10)}>{fmtDate(d.date)}</time>
     <div class="bd">
       <span class="tag">
-        {d.tags[0] ?? 'note'}{showRepo ? ` · ${d.repo}` : ''}
-        {d.reconstructed && <span class="badge-r" style="margin-left:10px">reconstructed</span>}
+        {showRepo ? label : d.tags[0] ?? 'note'}{showRepo && d.repo ? ` · ${d.repo}` : ''}
+        {entry.collection === 'diary' && entry.data.reconstructed && <span class="badge-r" style="margin-left:10px">reconstructed</span>}
       </span>
       <h3>{d.title}</h3>
       {d.summary && <p>{d.summary}</p>}

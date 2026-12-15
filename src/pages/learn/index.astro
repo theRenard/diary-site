@@ -1,21 +1,18 @@
 ---
-import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import PageHero from '../../components/PageHero.astro';
 import Strip from '../../components/Strip.astro';
 import site from '../../data/site.json';
-import { url, fmtDate } from '../../lib/diary';
+import { entryUrl, fmtDate, getLearnPosts } from '../../lib/diary';
 
-const posts = (await getCollection('learn', (p) => !p.data.draft)).sort(
-  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
-);
+const posts = await getLearnPosts();
 ---
 
 <Layout title="Learn" description="Notes on learning new things with a coding agent.">
-  <PageHero ascii="donut" caption="teach me, but make me do the work" label="LEARN.TXT" eyebrow="// how I learn things on purpose" title="Learn" lead="Not diaries of what I built, but recipes for learning something new with an AI next to me, without turning my brain off. Rust first." />
+  <PageHero ascii="donut" caption="teach me, but make me do the work" label="LEARN.TXT" eyebrow="// study notes" title="Learn" lead="I've been writing code for years. Rust is new to me. My first experiment is a CHIP-8 emulator and a coding agent that has to wait for my answer before giving me its own." />
   <Strip />
   <div class="row">
-    <div class="col sechead"><h2>Currently learning</h2><span>things I'm slowly getting through</span></div>
+    <div class="col sechead"><h2>Currently learning</h2><span>on my desk</span></div>
   </div>
   {site.study.map((st) => (
     <div class="row">
@@ -28,16 +25,16 @@ const posts = (await getCollection('learn', (p) => !p.data.draft)).sort(
   ))}
   <Strip />
   <div class="row">
-    <div class="col sechead"><h2>Lessons</h2><span>how I learn it, with an AI next to me</span></div>
+    <div class="col sechead"><h2>Lessons</h2><span>notes on how I study</span></div>
   </div>
   {posts.length === 0 && (
-    <div class="row"><div class="col" style="padding:48px 32px"><p class="mono" style="color:var(--mut)">Nothing here yet. Suspiciously tidy.</p></div></div>
+    <div class="row"><div class="col" style="padding:48px 32px"><p class="mono" style="color:var(--mut)">No lessons published yet.</p></div></div>
   )}
   {posts.map((p) => (
     <div class="row">
       <div class="col" style="display:flex;flex-wrap:wrap">
         <div class="dt">{fmtDate(p.data.date)}</div>
-        <a class="bd" href={url(`learn/${p.id}/`)} style="text-decoration:none;color:inherit">
+        <a class="bd" href={entryUrl(p)} style="text-decoration:none;color:inherit">
           <h3>{p.data.title}</h3>
           <p>{p.data.summary}</p>
         </a>

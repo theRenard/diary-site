@@ -1,0 +1,62 @@
+---
+import { url } from '../lib/diary';
+
+// HTML export from theRenard/shmup at 669ef7ca9bc7fe2ebe27a8722ae87619e5bae04a.
+// The shell adds keyboard exit and starts automatically inside the on-demand frame.
+const game = url('play/eyenoid/index.html');
+---
+
+<div class="row">
+  <section class="col" aria-label="Play Eyenoid">
+    <div class="controls mono">
+      <button class="btn btn-p" id="play" type="button" aria-controls="player" aria-expanded="false" hidden>Play Eyenoid</button>
+      <span>July 2024 build</span>
+      <a id="standalone" href={game}>Open standalone ↗</a>
+    </div>
+    <div id="player" hidden>
+      <p class="mono">Arrow keys to move · Z to start and fire · X for a cherry bomb · Esc or Tab to exit</p>
+    </div>
+  </section>
+</div>
+
+<style>
+  section { padding: 24px 32px; font-size: 14px; color: var(--mut); }
+  .controls { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 24px; }
+  button { cursor: pointer; }
+  button[hidden] { display: none; }
+  p { line-height: 1.7; }
+  #player :global(iframe) { display: block; width: min(100%, 512px); aspect-ratio: 1; margin: auto; border: 0; }
+</style>
+
+<script is:inline>
+  (function () {
+    const button = document.getElementById('play');
+    const player = document.getElementById('player');
+    let frame;
+    function close() {
+      frame.remove();
+      frame = null;
+      player.hidden = true;
+      button.textContent = 'Play Eyenoid';
+      button.setAttribute('aria-expanded', 'false');
+      button.focus();
+    }
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      if (frame) return close();
+      frame = document.createElement('iframe');
+      frame.title = 'Eyenoid for PICO-8';
+      frame.setAttribute('sandbox', 'allow-scripts');
+      frame.src = document.getElementById('standalone').href;
+      player.hidden = false;
+      button.textContent = 'Close game';
+      button.setAttribute('aria-expanded', 'true');
+      player.append(frame);
+      frame.focus();
+      player.scrollIntoView({ block: 'nearest' });
+    });
+    window.addEventListener('message', (event) => {
+      if (frame && event.source === frame.contentWindow && event.data === 'eyenoid:exit') close();
+    });
+  })();
+</script>

@@ -1,13 +1,14 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import ProjectCover from '../components/ProjectCover.astro';
 import Strip from '../components/Strip.astro';
 import EntryRow from '../components/EntryRow.astro';
 import ToolCards from '../components/ToolCards.astro';
 import site from '../data/site.json';
-import { getEntries, getProjects, allTags, url } from '../lib/diary';
+import { allTags, entryUrl, fmtDate, getEntries, getLearnPosts, getProjects, newestFirst, url } from '../lib/diary';
 
-const entries = await getEntries();
-const latest = entries.slice(0, 8);
+const [entries, lessons] = await Promise.all([getEntries(), getLearnPosts()]);
+const latest = [...entries, ...lessons].sort(newestFirst).slice(0, 8);
 const tags = ['all', ...allTags(latest)];
 const projects = getProjects().slice(0, 3);
 ---
@@ -29,7 +30,7 @@ const projects = getProjects().slice(0, 3);
       <h1 class="rise" style="animation-delay:.15s;margin:0;font-size:64px;line-height:1.04;font-weight:600;letter-spacing:-0.035em;max-width:560px;text-wrap:balance">{site.headline}</h1>
       <p class="rise" style="animation-delay:.3s;margin:0;font-size:19px;line-height:1.6;color:var(--mut);max-width:600px;text-wrap:pretty">{site.lead}</p>
       <div class="rise" style="animation-delay:.42s;display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:12px">
-        <a class="btn btn-p" href="#entries-section">Read the latest mess<span class="ar" aria-hidden="true">↓</span></a>
+        <a class="btn btn-p" href="#entries-section">Latest writing<span class="ar" aria-hidden="true">↓</span></a>
         <a class="btn btn-s btn2" href="#about">About me<span class="ar" aria-hidden="true" style="color:var(--acc)">→</span></a>
       </div>
       <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
@@ -54,18 +55,41 @@ const projects = getProjects().slice(0, 3);
 
   <Strip />
 
+  <div id="entries-section" class="row">
+    <div class="col sechead" style="padding-bottom:28px"><h2>Latest writing</h2><span>project chapters and lessons</span></div>
+  </div>
+  <div class="row" hidden={tags.length === 1}>
+    <div class="col" style="padding:20px 32px;display:flex;flex-wrap:wrap;gap:8px" role="group" aria-label="Filter entries by tag" id="filters">
+      {tags.map((t) => <button type="button" class="chip" data-tag={t} aria-pressed={t === 'all' ? 'true' : 'false'}>{t}</button>)}
+      <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
+    </div>
+  </div>
+  <div id="entries">
+    {latest.length === 0 && <div class="row"><div class="col empty">No writing published yet.</div></div>}
+    {latest.map((e) => <EntryRow entry={e} />)}
+  </div>
+  <div class="row">
+    <a class="col mono" href={url('archive/')} style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:28px 32px;font-size:14px">
+      <span>Project archive</span><span aria-hidden="true">→</span>
+      <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
+    </a>
+  </div>
+
+  <Strip />
+
   <div id="projects" class="row">
-    <div class="col sechead"><h2>Projects</h2><span>things I started</span></div>
+    <div class="col sechead"><h2>Featured projects</h2><span>from the project diaries</span></div>
   </div>
   <div class="row">
     <div class="col" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:1px;background:var(--line)">
-      {projects.length === 0 && <div class="cell"><p>Nothing to see yet. Run <code>npm run aggregate</code>.</p></div>}
+      {projects.length === 0 && <div class="cell"><p>No projects published yet.</p></div>}
       {projects.map((p) => (
         <a class="cell" href={url(`projects/${p.repo}/`)}>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
             <span class="chipst">{p.status}</span>
             <span class="mono" style="font-size:12px;color:var(--mut)">{p.started ? p.started.slice(0, 4) : ''}</span>
           </div>
+          <ProjectCover repo={p.repo} />
           <h3>{p.title}</h3>
           <p>{p.summary}</p>
           <span class="mono" style="font-size:13px;color:var(--acc)">{p.entries} chapters →</span>
@@ -83,41 +107,30 @@ const projects = getProjects().slice(0, 3);
   <Strip />
 
   <div id="tools" class="row">
-    <div class="col sechead"><h2>Tools</h2><span>built with Claude, no diary needed</span></div>
+    <div class="col sechead"><h2>Tools</h2><span>extensions and libraries</span></div>
   </div>
   <div class="row"><ToolCards /></div>
 
   <Strip />
 
   <div id="learn" class="row">
-    <div class="col sechead"><h2>Learn</h2><span>what I'm studying, and how</span></div>
-  </div>
-  <div class="row">
-    <a class="col entry" href={url('learn/')}>
-      <div class="dt">{site.study.map((s) => s.title).join(' · ')}</div>
-      <div class="bd"><h3>Things I'm slowly learning</h3><p>What I'm studying right now, plus lessons on how I learn it with an AI next to me, without turning my brain off.</p></div>
-      <span class="go" aria-hidden="true">→</span>
-    </a>
-  </div>
-
-  <Strip />
-
-  <div id="entries-section" class="row">
-    <div class="col sechead" style="padding-bottom:28px"><h2>Recent entries</h2><span>freshest mistakes first</span></div>
-  </div>
-  <div class="row">
-    <div class="col" style="padding:20px 32px;display:flex;flex-wrap:wrap;gap:8px" role="group" aria-label="Filter entries by tag" id="filters">
-      {tags.map((t) => <button type="button" class="chip" data-tag={t} aria-pressed={t === 'all' ? 'true' : 'false'}>{t}</button>)}
-      <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
+    <div class="col sechead">
+      <h2>Currently learning</h2>
+      <span>{site.study.map((s) => s.title).join(' · ')}</span>
     </div>
   </div>
-  <div id="entries">
-    {latest.length === 0 && <div class="row"><div class="col empty">Nothing here yet. Suspiciously tidy.</div></div>}
-    {latest.map((e) => <EntryRow entry={e} />)}
-  </div>
+  {lessons.slice(0, 3).map((lesson) => (
+    <div class="row">
+      <a class="col entry lesson" href={entryUrl(lesson)}>
+        <time class="dt" datetime={lesson.data.date.toISOString().slice(0, 10)}>{fmtDate(lesson.data.date)}</time>
+        <div class="bd"><h3>{lesson.data.title}</h3></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </div>
+  ))}
   <div class="row">
-    <a class="col mono" href={url('archive/')} style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:28px 32px;font-size:14px">
-      <span>The whole embarrassing archive</span><span aria-hidden="true">→</span>
+    <a class="col mono" href={url('learn/')} style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:28px 32px;font-size:14px">
+      <span>All lessons and study notes</span><span aria-hidden="true">→</span>
       <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
     </a>
   </div>
@@ -142,3 +155,18 @@ const projects = getProjects().slice(0, 3);
   </script>
   <script is:inline src={url('hero.js')}></script>
 </Layout>
+
+<style>
+  @media (max-width: 700px) {
+    #entries :global(.entry), .lesson {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      padding: 24px 32px;
+      gap: 12px;
+      overflow-wrap: anywhere;
+    }
+    #entries :global(.dt), .lesson .dt { padding: 0; border: 0; }
+    #entries :global(.bd), .lesson .bd { grid-column: 1 / -1; padding: 0; }
+    #entries :global(.go), .lesson .go { grid-area: 1 / 2; padding: 0; }
+  }
+</style>

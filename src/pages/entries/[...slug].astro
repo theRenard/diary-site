@@ -20,7 +20,7 @@ const d = entry.data;
 <Layout title={d.title} description={d.summary}>
   <div class="row">
     <div class="col" style="padding:20px 32px">
-      <a class="mono" href={url('#entries-section')} style="display:inline-flex;align-items:center;min-height:44px;font-size:13px;color:var(--mut)">← all entries</a>
+      <a class="mono" href={url('#entries-section')} style="display:inline-flex;align-items:center;min-height:44px;font-size:13px;color:var(--mut)">← latest writing</a>
       <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
     </div>
   </div>
@@ -32,6 +32,7 @@ const d = entry.data;
         <time datetime={d.date.toISOString().slice(0, 10)}>{fmtDate(d.date)}</time>
         <a href={url(`projects/${d.repo}/`)}>{d.repo}</a>
         {d.repoUrl && <a href={d.repoUrl}>repository ↗</a>}
+        {d.generated && <a href={url('archive/#diary-notes')}>AI-generated text</a>}
         {d.reconstructed && <span class="badge-r">reconstructed after the fact</span>}
       </div>
       <h1 style="margin:0;font-size:56px;line-height:1.06;font-weight:600;letter-spacing:-0.035em;max-width:820px;text-wrap:balance">{d.title}</h1>
