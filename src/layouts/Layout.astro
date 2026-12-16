@@ -52,7 +52,7 @@ const image = new URL(url('share.jpg'), Astro.site);
         if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
       } catch (e) {}
     </script>
-    {section === 'entries' && <ReadingTransitions />}
+    <ReadingTransitions />
   </head>
   <body id="top">
     <a class="skip mono" href="#main">Skip to content</a>
@@ -71,7 +71,15 @@ const image = new URL(url('share.jpg'), Astro.site);
           <a class="navlink" href={url('learn/')} aria-current={current('learn')}>learn</a>
           <a class="navlink" href={url('#entries-section')} aria-current={current('entries')}>entries</a>
           <a class="navlink" href={url('archive/')} aria-current={current('archive')}>archive</a>
-          <button type="button" class="tg" id="theme-toggle" aria-live="polite" aria-atomic="true">theme</button>
+          <button type="button" class="tg" id="theme-toggle" aria-label="Switch to light mode">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+              <g class="sun">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5" />
+              </g>
+              <path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z" />
+            </svg>
+          </button>
         </nav>
         <span class="pl l" aria-hidden="true">+</span><span class="pl r" aria-hidden="true">+</span>
       </header>
@@ -118,14 +126,37 @@ const image = new URL(url('share.jpg'), Astro.site);
         if (!btn) return;
         var root = document.documentElement;
         var label = function () {
-          btn.textContent = 'theme: ' + (root.dataset.theme === 'light' ? 'light' : 'dark');
+          var action = root.dataset.theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode';
+          btn.setAttribute('aria-label', action);
+          btn.title = action;
         };
         label();
-        btn.addEventListener('click', function () {
+        function toggleTheme() {
           var next = root.dataset.theme === 'light' ? 'dark' : 'light';
           root.dataset.theme = next;
           try { localStorage.setItem('theme', next); } catch (e) {}
           label();
+        }
+
+        btn.addEventListener('click', function () {
+          if (!document.startViewTransition || !CSS.supports('clip-path', 'circle(0px)') ||
+              matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            toggleTheme();
+            return;
+          }
+          if (root.classList.contains('theme-change')) return;
+          const rect = btn.getBoundingClientRect();
+          const x = rect.left + rect.width / 2;
+          const y = rect.top + rect.height / 2;
+          const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+          root.style.setProperty('--theme-origin', x + 'px ' + y + 'px');
+          root.style.setProperty('--theme-radius', Math.ceil(radius) + 'px');
+          root.classList.add('theme-change');
+          document.startViewTransition(toggleTheme).finished.finally(() => {
+            root.classList.remove('theme-change');
+            root.style.removeProperty('--theme-origin');
+            root.style.removeProperty('--theme-radius');
+          });
         });
       })();
     </script>
