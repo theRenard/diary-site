@@ -23,6 +23,19 @@ const image = new URL(url('share.jpg'), Astro.site);
 <html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
+    <meta name="color-scheme" content="dark light" />
+    <script is:inline>
+      try {
+        const t = localStorage.getItem('theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+    <style is:inline>
+      /* Paint the selected theme before external styles and fonts arrive. */
+      :root { --bg: #1b1e23; color-scheme: dark; background: var(--bg); }
+      :root[data-theme="light"] { --bg: #f5f5f2; color-scheme: light; }
+      ::view-transition { background: var(--bg); }
+    </style>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{full}</title>
     <meta name="description" content={description} />
@@ -46,12 +59,7 @@ const image = new URL(url('share.jpg'), Astro.site);
       href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
-    <script is:inline>
-      try {
-        const t = localStorage.getItem('theme');
-        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
-      } catch (e) {}
-    </script>
+    <link rel="expect" blocking="render" href="#site-footer" />
     <ReadingTransitions />
   </head>
   <body id="top">
@@ -92,7 +100,7 @@ const image = new URL(url('share.jpg'), Astro.site);
     <div class="row" aria-hidden="true">
       <div class="col strip"><span class="pl l">+</span><span class="pl r">+</span></div>
     </div>
-    <footer>
+    <footer id="site-footer">
       <div
         class="col mono"
         style="padding:48px 32px;display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between;font-size:13px;color:var(--mut)"
@@ -109,6 +117,13 @@ const image = new URL(url('share.jpg'), Astro.site);
 
     <script is:inline>
       (function () {
+        const currentPage = document.querySelector('header .navlink[aria-current="page"]');
+        currentPage?.addEventListener('click', event => {
+          if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+            event.preventDefault();
+          }
+        });
+
         var fragments = document.querySelectorAll('header .navlink[href*="#"]');
         function updateLocation() {
           fragments.forEach(function (link) {
