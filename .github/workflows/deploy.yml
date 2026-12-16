@@ -1,10 +1,10 @@
-name: Publish the site
+name: Publish legacy links
 
 on:
   push:
     branches: [main]
   schedule:
-    - cron: '17 5 * * *' # every day, to pick up updated diaries
+    - cron: '47 9 * * *' # every day, to pick up updated diaries
   workflow_dispatch:
 
 permissions:
@@ -38,6 +38,8 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL }}
           SITE_BASE: ${{ vars.SITE_BASE }}
         run: npm run build
+      - name: Redirect pages and refresh the legacy feed
+        run: node scripts/redirects.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

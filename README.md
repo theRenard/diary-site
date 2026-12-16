@@ -1,3 +1,11 @@
+# renard/log · legacy links
+
+The site and development have moved to [theRenard/therenard.github.io](https://github.com/theRenard/therenard.github.io).
+
+This repository keeps the original /log/ URLs and media available. The Pages workflow replaces HTML with redirects to [the new site](https://therenard.github.io/), refreshes the old RSS feed and preserves subscriber GUIDs.
+
+## Original documentation
+
 # log
 
 `<renard/>`: Renard's diary site, and the system that feeds it.
